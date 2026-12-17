@@ -145,7 +145,12 @@ object FantasyPanel {
         list.removeAllViews()
         if (m == null) {
             list.addView(text(context, "Fantasy", 14f, SOFT))
-            list.addView(text(context, "Loading your matchup…", 20f, INK, bold = true))
+            if (com.mytv.launcher.BuildConfig.FANTRAX_API_KEY.isBlank()) {
+                list.addView(text(context, "Fantrax needs an API key", 20f, INK, bold = true))
+                list.addView(text(context, "Get one at fantrax.com/developer and add it as FANTRAX_API_KEY.", 14f, SOFT))
+            } else {
+                list.addView(text(context, "Loading your matchup…", 20f, INK, bold = true))
+            }
             root?.requestFocus()
             return
         }
