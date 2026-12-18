@@ -1,5 +1,6 @@
 package com.mytv.launcher.fantasy
 
+import com.mytv.launcher.BuildConfig
 import com.mytv.launcher.sports.EspnClient
 import com.mytv.launcher.sports.Game
 import com.mytv.launcher.sports.GameState
@@ -76,7 +77,7 @@ data class WeekSetup(
     val upcomingDays: List<LeagueDay> = emptyList(),
 )
 
-/** Reads Fantrax's public league data (no sign-in needed). */
+/** Reads Fantrax's league data (no sign-in, but every call needs the API key). */
 object FantraxData {
 
     fun week(infoJson: String, myTeam: String, now: Long): WeekSetup? {
@@ -306,11 +307,34 @@ class FantasyLive(
         day
     }
 
+    /**
+     * A Fantrax call. Fantrax wants an API key on every call and a User-Agent naming the program;
+     * a refusal comes back as 200 with an "error" object, which counts as a failed fetch
+     * (so a day is never kept as empty).
+     */
     private suspend fun get(url: String): String? = withContext(Dispatchers.IO) {
+        if (apiKey.isBlank()) {
+            android.util.Log.w("MyTV", "No FANTRAX_API_KEY: the fantasy panel can't read the league")
+            return@withContext null
+        }
+        val sep = if ('?' in url) '&' else '?'
         runCatching {
-            http.newCall(Request.Builder().url(url).header("Accept", "application/json").build()).execute().use { resp ->
-                if (resp.isSuccessful) resp.body?.string() else null
+            val req = Request.Builder().url("$url${sep}apiKey=$apiKey")
+                .header("Accept", "application/json")
+                .header("User-Agent", "MyTV/${BuildConfig.VERSION_NAME}")
+                .build()
+            http.newCall(req).execute().use { resp ->
+                val body = if (resp.isSuccessful) resp.body?.string() else null
+                body?.takeUnless { refused(it) }
             }
         }.getOrNull()
+    }
+
+    private val apiKey = BuildConfig.FANTRAX_API_KEY
+
+    private fun refused(body: String): Boolean {
+        val error = runCatching { JSONObject(body).optJSONObject("error") }.getOrNull() ?: return false
+        android.util.Log.w("MyTV", "Fantrax refused: ${error.optString("message")}")
+        return true
     }
 }
