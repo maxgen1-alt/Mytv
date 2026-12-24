@@ -73,6 +73,7 @@ class MainActivity : ComponentActivity() {
                             apps = apps,
                             onApp = vm::launchApp,
                             onSwitchProfile = vm::openProfilePicker,
+                            onQuiz = { vm.openQuiz(hers = true) },
                         )
                     } else {
                         val apps by vm.apps.collectAsStateWithLifecycle()
@@ -118,6 +119,7 @@ class MainActivity : ComponentActivity() {
                             myRatings = my.ratings,
                             onOpenTitle = vm::openTitle,
                             onRateTitle = vm::myRate,
+                            onQuiz = { vm.openQuiz(hers = false) },
                             onWatchlist = { vm.navigate(Screen.Watchlist) },
                             onUpdate = vm::installUpdate,
                             onApp = vm::launchApp,
@@ -189,6 +191,7 @@ class MainActivity : ComponentActivity() {
                             onShow = vm::openAngShow,
                             onRate = vm::angRate,
                             onResume = vm::playWatchItem,
+                            onQuiz = { vm.openQuiz(hers = true) },
                         )
                     }
                     Screen.AngList -> {
@@ -198,6 +201,18 @@ class MainActivity : ComponentActivity() {
                     Screen.Watchlist -> {
                         val my by vm.my.collectAsStateWithLifecycle()
                         WatchlistScreen(my, onOpen = vm::openTitle, onRate = vm::myRate)
+                    }
+                    Screen.Quiz -> {
+                        val quiz by vm.quiz.state.collectAsStateWithLifecycle()
+                        com.mytv.launcher.ui.QuizScreen(
+                            quiz,
+                            onAnswer = vm.quiz::answer,
+                            onOpen = vm::openTitle,
+                            onSeen = vm.quiz::seen,
+                            onUndo = vm.quiz::undoSeen,
+                            onMore = vm.quiz::more,
+                            onRestart = { vm.quiz.restart() },
+                        )
                     }
                     Screen.TraktLink -> {
                         val link by vm.link.collectAsStateWithLifecycle()

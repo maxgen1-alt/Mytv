@@ -65,6 +65,8 @@ sealed interface Screen {
     data object TraktLink : Screen
     data object Ang : Screen
     data object Watchlist : Screen
+    /** "What to watch": 10-15 questions, then 3-5 picks. */
+    data object Quiz : Screen
     /** Her List: everything she rated, inside Ang's TV. */
     data object AngList : Screen
     /** MyTV settings: home screen + undo, screensaver, alerts, updates, Send to TV. */
@@ -354,6 +356,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     fun back() {
         linkJob?.cancel()
+        if (_screen.value == Screen.Quiz) {
+            // Back steps through the questions first, then leaves.
+            if (!quiz.back()) _screen.value = quizFrom
+            return
+        }
         // Her List lives inside Ang's TV: Back returns there.
         _screen.value = if (_screen.value == Screen.AngList) Screen.Ang else Screen.Home
     }
@@ -850,6 +857,66 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { com.mytv.launcher.sync.CloudSync.push(myStore, "me") }
         toast(rating?.let { "${item.title}: ${it.label.lowercase()}" } ?: "${item.title}: cleared")
         refreshMine()
+    }
+
+    // ---- What to watch (the quiz) ----
+
+    private var quizFrom: Screen = Screen.Home
+
+    val quiz by lazy {
+        com.mytv.launcher.quiz.QuizSession(
+            scope = viewModelScope,
+            repo = com.mytv.launcher.quiz.QuizRepository(context),
+            providers = { _allApps.first { it.isNotEmpty() }; installedProviders() },
+            household = ::quizHousehold,
+            rate = ::quizRate,
+        )
+    }
+
+    /** [hers]: opened from Ang's TV. */
+    fun openQuiz(hers: Boolean) {
+        quizFrom = _screen.value
+        quiz.open(hers)
+        _screen.value = Screen.Quiz
+    }
+
+    /** What's been seen and liked by whoever's watching. Together, what either of you has seen is out. */
+    private suspend fun quizHousehold(who: String): com.mytv.launcher.quiz.Household = withContext(Background) {
+        val me = who != "ang"
+        val ang = who != "me"
+        val providers = installedProviders()
+        val mine = if (me) myStore.all() else emptyList()
+        val hers = if (ang) taste.all() else emptyList()
+        // Taste is usually worked out already; if it's slow the quiz carries on without it.
+        val recs = coroutineScope {
+            listOfNotNull(if (me) myTaste to mine else null, if (ang) angTaste to hers else null).map { (repo, ratings) ->
+                async { kotlinx.coroutines.withTimeoutOrNull(20_000) { repo.recommendations(ratings, providers) } ?: repo.cachedRecs() }
+            }.awaitAll().filterNotNull()
+        }
+        fun add(maps: List<Map<String, Int>>) = maps.flatMap { it.entries }.groupBy({ it.key }, { it.value }).mapValues { it.value.sum() }
+        // In progress on this TV: started is as good as seen.
+        val inProgress = if (me) _watching.value.items.map { it.title } else _ang.value.continueWatching.map { it.title }
+        com.mytv.launcher.quiz.Household(
+            providers = providers,
+            seen = com.mytv.launcher.quiz.Seen(mine + hers, inProgress),
+            later = (mine + hers).filter { it.rating == com.mytv.launcher.ang.Rating.WANT }.sortedByDescending { it.date }.map { it.toItem() }.distinctBy { it.key },
+            recs = recs.flatMap { it.items }.distinctBy { it.key },
+            liked = add(recs.map { it.liked }),
+            disliked = add(recs.map { it.disliked }),
+        )
+    }
+
+    /** Hold select in the quiz: onto your Watched list (or hers), synced like any rating. Returns what it was before. */
+    private fun quizRate(item: AngItem, hers: Boolean, rating: com.mytv.launcher.ang.Rating?): com.mytv.launcher.ang.Rating? {
+        val store = if (hers) taste else myStore
+        val before = store.all().firstOrNull { it.key == item.key }?.rating
+        if (!hers) { myRate(item, rating); return before }
+        taste.set(item, rating)
+        viewModelScope.launch { com.mytv.launcher.sync.CloudSync.push(taste, "ang") }
+        toast(rating?.let { "${item.title}: ${it.label.lowercase()}" } ?: "${item.title}: cleared")
+        // If her TV isn't loaded yet, it picks this up when it is.
+        if (!_ang.value.loading) viewModelScope.launch { publishAng() }
+        return before
     }
 
     /** Opens a title's streaming app if you have it, else asks Google TV where it plays. */

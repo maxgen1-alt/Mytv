@@ -138,6 +138,24 @@ The **★ My Watchlist** button sits next to Ang's. It has four tabs:
 
 Your ratings are separate from Ang's. A like counts double an "Already watched" when picking recommendations.
 
+## What to watch (the quiz)
+
+**What to watch?** sits in the Teams row on Home and at the top of Ang's TV. It asks 10 to 15 questions, one screen each, then deals 3 to 5 titles that are on your apps right now.
+
+- **The questions change with your answers.** Who's watching, movie / show / mini-series / mix, genre, then a follow-up for every genre you pick (Reality → dating, competition, cooking...; Crime → whodunit, mob, heist...), how new, how long, how many seasons, which apps, famous or hidden gem, subtitles, mood and more. It ends with a face-off or two between real titles. Back goes to the previous question.
+- **Nothing you've seen.** It skips everything you've rated and what's in Continue Watching; with **Me & Ang**, what either of you has seen. Watch Later titles get a boost.
+- **Hold select on a pick = seen it.** It goes straight on the Watched list and the next best title takes its place (**Undo** if that was a slip). On **Just Ang** nights, or when opened from her TV for the two of you, it goes on her list.
+- **Up to the day.** It looks everything up when you take the quiz. If too little fits, it bends a rule and says which.
+
+| Source | What it adds | Key |
+| --- | --- | --- |
+| TMDB | What's on your apps, length, seasons, tags | `TMDB_API_KEY` (needed) |
+| TVmaze | Shows that premiered on streaming in the last 10 days, today included | none |
+| OMDb | IMDb, Rotten Tomatoes and Metacritic scores | `OMDB_API_KEY` |
+| Watchmode | The day each movie and show landed on each app | `WATCHMODE_API_KEY` (optional, free at [watchmode.com](https://api.watchmode.com)) |
+
+The questions are in [`quiz/Quiz.kt`](app/src/main/java/com/mytv/launcher/quiz/Quiz.kt), the genre follow-ups in [`quiz/SubGenres.kt`](app/src/main/java/com/mytv/launcher/quiz/SubGenres.kt).
+
 ## Ang's TV
 
 The **Ang** button, next to the team buttons, opens her own guide in Love Island colours (teal, pink and yellow):
@@ -282,5 +300,6 @@ app/src/main/java/com/mytv/launcher/
   apps/                    installed apps, ordering/hiding, Google TV search
   sports/                  ESPN client + parser, broadcaster → app mapping, teams
   watching/                Continue Watching: Watch Next, watch tracking, Trakt
+  quiz/                    What to watch: questions, sources, ranking
   ui/                      Compose for TV screens
 ```

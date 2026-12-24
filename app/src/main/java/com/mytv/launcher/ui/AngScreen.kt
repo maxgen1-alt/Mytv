@@ -70,6 +70,7 @@ fun AngScreen(
     apps: List<com.mytv.launcher.apps.TvApp>? = null,
     onApp: (com.mytv.launcher.apps.TvApp) -> Unit = {},
     onSwitchProfile: (() -> Unit)? = null,
+    onQuiz: () -> Unit = {},
 ) {
     val first = remember { FocusRequester() }
     val guide = state.guide
@@ -157,6 +158,8 @@ fun AngScreen(
                     color = AngPalette.InkFaint,
                 )
                 Spacer(Modifier.width(18.dp))
+                GlassPill("🍿  What to watch?", onQuiz)
+                Spacer(Modifier.width(12.dp))
                 GlassPill("♥  Her List", onOpenList)
                 onSwitchProfile?.let { switch ->
                     Spacer(Modifier.width(12.dp))

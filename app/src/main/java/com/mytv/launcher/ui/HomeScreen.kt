@@ -91,6 +91,7 @@ fun HomeScreen(
     watchingNow: Map<String, AngItem>,
     onOpenTitle: (AngItem) -> Unit,
     onRateTitle: (AngItem, Rating?) -> Unit,
+    onQuiz: () -> Unit,
     onWatchlist: () -> Unit,
     onUpdate: () -> Unit,
     onApp: (TvApp) -> Unit,
@@ -219,6 +220,7 @@ fun HomeScreen(
                         item(key = "__fantasy") { FantasyTile(fantasy, onFantasy) }
                         item(key = "__football") { FootballTile(football, onFootball) }
                         if (!guest) {
+                            item(key = "__quiz") { QuizTile(onQuiz) }
                             item(key = "__ang") { AngTile(onAng) }
                             item(key = "__watchlist") { WatchlistTile(onWatchlist) }
                         }
@@ -836,6 +838,23 @@ private fun TitleRow(
     ) {
         items(items, key = { it.key }) { item ->
             TitleCard(item, onClick = { onOpen(item) }, onLongClick = { onHold(item) }, onFocused = { f -> onFocus(if (f) item else null) })
+        }
+    }
+}
+
+/** "What to watch": the quiz that picks something for tonight. */
+@Composable
+private fun QuizTile(onClick: () -> Unit) {
+    FocusCard(onClick = onClick, modifier = Modifier.size(TileWidth, TileHeight)) {
+        val nothing = LocalNothing.current
+        Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (nothing) {
+                Text("?", fontSize = 36.sp, fontFamily = NothingLook.Dot, fontWeight = FontWeight.ExtraBold, color = NothingLook.Red)
+                Text("WHAT TO WATCH", fontSize = 13.sp, fontFamily = NothingLook.Mono, letterSpacing = 1.sp, color = Palette.Ink)
+            } else {
+                Text("🍿", fontSize = 28.sp)
+                Text("What to watch?", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Palette.Ink)
+            }
         }
     }
 }

@@ -34,6 +34,8 @@ android {
         buildConfigField("String", "TMDB_API_KEY", "\"${secret("TMDB_API_KEY")}\"")
         // Free key from omdbapi.com, for IMDb ratings (falls back to TMDB's score without it).
         buildConfigField("String", "OMDB_API_KEY", "\"${secret("OMDB_API_KEY")}\"")
+        // Free key from watchmode.com, so "What to watch" knows the day a title landed on each app (optional).
+        buildConfigField("String", "WATCHMODE_API_KEY", "\"${secret("WATCHMODE_API_KEY")}\"")
         // Your Fantrax API key (request one at fantrax.com/developer: "My own league"), for the fantasy panel.
         buildConfigField("String", "FANTRAX_API_KEY", "\"${secret("FANTRAX_API_KEY")}\"")
         // Your own Supabase project, to keep ratings in sync between TVs (optional).
