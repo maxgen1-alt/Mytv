@@ -66,7 +66,7 @@ object SubGenres {
         "action" to FollowUp("What kind of action?", listOf(
             sub("superhero", "🦸", "Superheroes", "superhero, based on comic, super power", "superhero, superpowers"),
             sub("spyaction", "🕶️", "Spies & assassins", "spy, assassin, hitman, secret agent", "spy, assassin, hitman, agent"),
-            sub("military", "🎖️", "Military", "military, soldier, special forces, navy seal, u.s. army", "military, soldier, special forces, navy seal"),
+            sub("military", "🎖️", "Military", "military, soldier, special forces, navy seals, us army", "military, soldier, special forces, navy seal"),
             sub("martial", "🥋", "Martial arts", "martial arts, kung fu, samurai, fighter", "martial arts, kung fu, samurai"),
             sub("quest", "🗺️", "Big adventure", "adventure, quest, treasure hunt, expedition, treasure", "adventure, treasure, quest, journey", setOf(12)),
             sub("revenge", "😤", "Revenge", "revenge, vigilante, one man army", "revenge, vigilante, avenge"),
@@ -93,7 +93,7 @@ object SubGenres {
         )),
         "romance" to FollowUp("What kind of love story?", listOf(
             sub("romcomlove", "😂", "Rom-com", "romantic comedy", "romantic comedy, rom-com", setOf(35)),
-            sub("enemies", "🔥", "Enemies to lovers", "enemies to lovers, opposites attract, fake relationship, rivalry", "rival, enemies, pretend, opposites"),
+            sub("enemies", "🔥", "Enemies to lovers", "enemies to lovers, opposites attract, fake dating, fake marriage, rivalry", "rival, enemies, pretend, opposites"),
             sub("periodlove", "🎩", "Period romance", "period drama, regency era, costume drama, 19th century", "century, regency, duke", setOf(36)),
             sub("teenlove", "🏫", "Young love", "teen romance, first love, high school, coming of age, college", "teen, high school, first love, college"),
             sub("triangle", "💔", "Messy & complicated", "love triangle, affair, infidelity, forbidden love, ex-lover", "affair, torn between, triangle, forbidden"),
@@ -111,7 +111,7 @@ object SubGenres {
             sub("science", "🔬", "Science & tech", "science, technology, space, medicine", "science, technology, space, universe"),
         )),
         "reality" to FollowUp("What kind of reality TV?", listOf(
-            sub("dating", "🌹", "Dating show", "dating show, reality dating show, dating, matchmaking", "dating, singles, find love, soulmate, couples"),
+            sub("dating", "🌹", "Dating show", "dating show, dating competition, dating, matchmaking", "dating, singles, find love, soulmate, couples"),
             sub("competition", "🏆", "Competition", "reality competition, competition, challenge, elimination", "compete, competition, contestants, challenge, eliminat"),
             sub("cooking", "🍳", "Cooking & baking", "cooking, cooking competition, baking, chef, food", "cook, chef, baker, baking, kitchen, culinary"),
             sub("dramareality", "🍷", "Rich people drama", "docusoap, celebrity, socialite, housewife, luxury", "housewives, glamorous, socialite, luxur, wealthy, celebrity"),
@@ -123,10 +123,10 @@ object SubGenres {
         "sports" to FollowUp("Which sport?", listOf(
             sub("basketball", "🏀", "Basketball", "basketball, nba", "basketball, nba"),
             sub("soccer", "⚽", "Soccer", "football (soccer), soccer, world cup", "soccer, football club, premier league"),
-            sub("nfl", "🏈", "Football", "american football, nfl, american football player", "nfl, quarterback, american football, football team"),
+            sub("nfl", "🏈", "Football", "american football, nfl (national football league), american football player", "nfl, quarterback, american football, football team"),
             sub("boxing", "🥊", "Boxing & fighting", "boxing, boxer, mixed martial arts, wrestling", "boxing, boxer, mma, wrestl, fighter"),
             sub("baseball", "⚾", "Baseball", "baseball, baseball player", "baseball"),
-            sub("racing", "🏎️", "Racing", "car race, formula one, racing, nascar, motorsport", "racing, formula 1, race car, nascar"),
+            sub("racing", "🏎️", "Racing", "car race, formula one (f1), racing, nascar, motorsport", "racing, formula 1, race car, nascar"),
             sub("underdog", "💪", "Underdog story", "underdog, sports team, inspirational, coach", "underdog, against all odds, coach"),
         )),
         "history" to FollowUp("Which era?", listOf(
