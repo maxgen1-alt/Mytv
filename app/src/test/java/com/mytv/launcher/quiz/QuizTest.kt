@@ -15,7 +15,6 @@ import java.time.LocalDate
 class QuizTest {
     private val today = LocalDate.of(2026, 12, 23)
     private val providers = WhereToWatch.providers
-    private val apps = providers.map { it.name }
 
     private fun answers(vararg a: Pair<Q, String>) = Answers(a.associate { (q, ids) -> q to ids.split(",") })
     private fun home(ratings: List<Rated> = emptyList(), landed: Map<String, Landing> = emptyMap()) = Household(providers, Seen(ratings), landed = landed)
@@ -24,9 +23,10 @@ class QuizTest {
         id: Long, title: String, movie: Boolean = false, genres: List<Int> = listOf(18), date: LocalDate? = LocalDate.of(2024, 5, 1),
         tags: Set<String> = emptySet(), minutes: Int? = 50, seasons: Int = 2, mini: Boolean = false, app: Set<Int> = setOf(8),
         networks: Set<Int> = emptySet(), language: String = "en", vote: Double = 7.5, overview: String = "",
+        popularity: Double = 20.0, votes: Int = 500,
     ) = Details(
-        AngItem(AngDiscovery.key(id, movie), title, "", null, null, date, null, 20.0, id, movie, vote, genres = genres, overview = overview),
-        500, language, minutes, seasons, mini, false, tags, app, networks, null, "tt$id",
+        AngItem(AngDiscovery.key(id, movie), title, "", null, null, date, null, popularity, id, movie, vote, genres = genres, overview = overview),
+        votes, language, minutes, seasons, mini, false, tags, app, networks, null, "tt$id",
     )
 
     // ---- The questions ----
@@ -35,9 +35,9 @@ class QuizTest {
     @Test
     fun alwaysTenToFifteenQuestions() {
         for (kind in listOf("movie", "show", "mini", "mix")) for (genre in listOf("any", "reality", "comedy,drama", "comedy,crime,scifi"))
-            for (mood in listOf("laugh", "any")) for (installed in listOf(apps, apps.take(1))) for (taste in listOf(true, false)) {
+            for (mood in listOf("laugh", "any")) for (taste in listOf(true, false)) {
                 val a = answers(Q.KIND to kind, Q.GENRE to genre, Q.MOOD to mood)
-                val plan = Quiz.plan(a, installed, taste)
+                val plan = Quiz.plan(a, taste)
                 assertTrue("$kind $genre: ${plan.size}", plan.size in 10..15)
                 assertEquals(plan, plan.distinct())
                 assertTrue(plan.any { it.isDuel })
@@ -48,25 +48,25 @@ class QuizTest {
     fun everyGenreHasItsOwnFollowUp() {
         for (g in Quiz.genres) {
             val a = answers(Q.KIND to "show", Q.GENRE to g.option.id)
-            assertEquals(Q.SUB1, Quiz.plan(a, apps, true)[3])
-            val q = Quiz.question(Q.SUB1, a, apps)
+            assertEquals(Q.SUB1, Quiz.plan(a, true)[3])
+            val q = Quiz.question(Q.SUB1, a)
             assertTrue(g.option.id, q.options.size >= 6 && q.title != "What kind?")
             assertEquals(q.options.size, q.options.map { it.id }.distinct().size)
         }
-        val reality = Quiz.question(Q.SUB1, answers(Q.GENRE to "reality"), apps).options.map { it.label }
+        val reality = Quiz.question(Q.SUB1, answers(Q.GENRE to "reality")).options.map { it.label }
         assertTrue(reality.containsAll(listOf("Dating show", "Competition", "Cooking & baking")))
     }
 
     @Test
     fun onlyAsksWhatMakesSense() {
-        val movie = Quiz.plan(answers(Q.KIND to "movie", Q.GENRE to "any"), apps, true)
+        val movie = Quiz.plan(answers(Q.KIND to "movie", Q.GENRE to "any"), true)
         assertFalse(Q.COMMIT in movie)
         assertFalse(Q.SUB1 in movie)
         assertTrue(Q.NOPE in movie)
-        val two = Quiz.plan(answers(Q.KIND to "show", Q.GENRE to "comedy,reality", Q.MOOD to "laugh"), apps, true)
+        val two = Quiz.plan(answers(Q.KIND to "show", Q.GENRE to "comedy,reality", Q.MOOD to "laugh"), true)
         assertTrue(Q.SUB2 in two && Q.SUB3 !in two && Q.DARK !in two && Q.NOPE !in two && Q.COMMIT in two)
         // No reality movies.
-        assertFalse(Quiz.question(Q.GENRE, answers(Q.KIND to "movie"), apps).options.any { it.id == "reality" })
+        assertFalse(Quiz.question(Q.GENRE, answers(Q.KIND to "movie")).options.any { it.id == "reality" })
     }
 
     // ---- What's fetched ----
@@ -106,11 +106,37 @@ class QuizTest {
     }
 
     @Test
+    fun neverAnimation() {
+        val r = QuizRanker(answers(Q.KIND to "mix"), home(), today)
+        assertFalse(r.fits(details(1, "Cartoon", genres = listOf(16, 35))))
+        assertFalse(r.fits(details(2, "Animated Film", movie = true, genres = listOf(16, 10751), minutes = 100)))
+        assertFalse(r.fits(details(3, "Untagged Anime", tags = setOf("anime"))))
+        assertFalse(Quiz.genres.any { it.option.id == "animation" })
+        assertTrue(QuizTmdb.queries(answers(Q.KIND to "mix"), today, providers, { null }).all { Regex("without_genres=16\\b") in it.params })
+    }
+
+    @Test
+    fun foreignOnlyWhenItsHuge() {
+        val r = QuizRanker(answers(Q.KIND to "show"), home(), today)
+        assertTrue(r.fits(details(1, "Like Fauda", language = "he", popularity = 27.2, votes = 400)))
+        assertTrue(r.fits(details(2, "Like Campus Drivers", language = "fr", popularity = 25.9, votes = 60)))
+        assertTrue(r.fits(details(3, "Old Hit", language = "es", popularity = 8.0, votes = 18000)))
+        assertFalse(r.fits(details(4, "Obscure", language = "fr", popularity = 6.0, votes = 90)))
+        assertTrue(r.fits(details(5, "Obscure But English", popularity = 1.0, votes = 0)))
+        // Even when the hits score best, one is plenty; ask for foreign and they all come.
+        val hits = (1L..5L).map { details(it, "Hit $it", language = "es", votes = 5000) to 9.0 }
+        val english = (6L..10L).map { details(it, "English $it") to 5.0 }
+        fun foreign(r: QuizRanker) = r.choose(hits + english).count { it.item.title.startsWith("Hit") }
+        assertEquals(1, foreign(r))
+        assertEquals(5, foreign(QuizRanker(answers(Q.KIND to "show", Q.LANGUAGE to "foreign"), home(), today)))
+    }
+
+    @Test
     fun checksEachTitleForReal() {
-        val r = QuizRanker(answers(Q.KIND to "mini", Q.GENRE to "drama", Q.SUB1 to "any", Q.APPS to "Netflix", Q.LANGUAGE to "en"), home(), today)
+        val r = QuizRanker(answers(Q.KIND to "mini", Q.GENRE to "drama", Q.SUB1 to "any", Q.LANGUAGE to "en"), home(), today)
         assertTrue(r.fits(details(1, "A", mini = true)))
         assertFalse(r.fits(details(2, "Not a mini-series")))
-        assertFalse(r.fits(details(3, "Not on Netflix", mini = true, app = setOf(15))))
+        assertFalse(r.fits(details(3, "Not on your apps", mini = true, app = setOf(99999))))
         assertFalse(r.fits(details(4, "Not English", mini = true, language = "ko")))
         assertFalse(r.fits(details(5, "Not a drama", mini = true, genres = listOf(35))))
         assertFalse(r.fits(details(6, "Not out yet", mini = true, date = today.plusDays(3))))

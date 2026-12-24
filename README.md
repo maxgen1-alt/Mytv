@@ -142,7 +142,8 @@ Your ratings are separate from Ang's. A like counts double an "Already watched" 
 
 **What to watch?** sits in the Teams row on Home and at the top of Ang's TV. It asks 10 to 15 questions, one screen each, then deals 3 to 5 titles that are on your apps right now.
 
-- **The questions change with your answers.** Who's watching, movie / show / mini-series / mix, genre, then a follow-up for every genre you pick (Reality → dating, competition, cooking...; Crime → whodunit, mob, heist...), how new, how long, how many seasons, which apps, famous or hidden gem, subtitles, mood and more. It ends with a face-off or two between real titles. Back goes to the previous question.
+- **The questions change with your answers.** Who's watching, movie / show / mini-series / mix, genre, then a follow-up for every genre you pick (Reality → dating, competition, cooking...; Crime → whodunit, mob, heist...), how new, how long, how many seasons, famous or hidden gem, subtitles, mood and more. It ends with a face-off or two between real titles. Back goes to the previous question.
+- **Mainly English, never animation.** Something foreign only gets in if it's a big hit (Money Heist, Fauda), and at most one per shortlist unless you ask for foreign.
 - **Nothing you've seen.** It skips everything you've rated and what's in Continue Watching; with **Me & Ang**, what either of you has seen. Watch Later titles get a boost.
 - **Hold select on a pick = seen it.** It goes straight on the Watched list and the next best title takes its place (**Undo** if that was a slip). On **Just Ang** nights, or when opened from her TV for the two of you, it goes on her list.
 - **Up to the day.** It looks everything up when you take the quiz. If too little fits, it bends a rule and says which.

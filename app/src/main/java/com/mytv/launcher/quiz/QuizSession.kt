@@ -98,10 +98,10 @@ class QuizSession(
         }
     }
 
-    private fun plan(a: Answers) = Quiz.plan(a, apps.map { it.name }, hasTaste)
+    private fun plan(a: Answers) = Quiz.plan(a, hasTaste)
 
     private fun show(q: Q, a: Answers, before: List<String> = emptyList(), duel: List<AngItem> = emptyList()) = _state.update {
-        val question = Quiz.question(q, a, apps.map { p -> p.name })
+        val question = Quiz.question(q, a)
         it.copy(phase = QuizState.Phase.ASKING, question = question, number = asked.size + 1, total = plan(a).size.coerceAtLeast(asked.size + 1), answers = a, before = before, duel = duel, picks = emptyList())
     }
 

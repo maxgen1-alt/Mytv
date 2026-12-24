@@ -34,12 +34,14 @@ class QuizRanker(private val a: Answers, private val home: Household, private va
     val wantsMovies: Boolean get() = a.movies
     val wantsShows: Boolean get() = a.shows
 
+    private val abroad = a.one(Q.LANGUAGE) == "foreign"
+
     private class Mood(val plus: Set<Int>, val minus: Set<Int>, val words: List<String>, val why: String)
 
     private val mood: Mood? = when (a.one(Q.MOOD)) {
         "laugh" -> Mood(setOf(35, 10764), setOf(18, 27, 10752, 10768), listOf("sitcom", "parody", "satire", "buddy", "stand-up", "absurd"), "Good for a laugh")
         "feelgood" -> Mood(setOf(35, 10749, 10751, 10402), setOf(27, 53, 80, 10752, 10768), listOf("feel-good", "friendship", "inspir", "hopeful", "underdog"), "Feel-good")
-        "cozy" -> Mood(setOf(35, 10751, 10749, 16), setOf(27, 53, 10752, 10768, 28), listOf("small town", "cozy", "cooking", "christmas", "holiday", "comforting"), "Cozy")
+        "cozy" -> Mood(setOf(35, 10751, 10749), setOf(27, 53, 10752, 10768, 28), listOf("small town", "cozy", "cooking", "christmas", "holiday", "comforting"), "Cozy")
         "edge" -> Mood(setOf(53, 80, 28, 27, 9648, 10759), setOf(35, 10751), listOf("suspense", "survival", "heist", "conspiracy", "serial killer", "tense"), "Edge of your seat")
         "mind" -> Mood(setOf(878, 9648, 10765, 99), setOf(10764), listOf("twist", "time travel", "time loop", "dystopia", "psychological", "philosoph", "artificial intelligence"), "A brain-bender")
         "cry" -> Mood(setOf(18, 10749), setOf(35, 28, 10764), listOf("grief", "loss of", "tearjerker", "terminal", "dying", "tragic", "tragedy"), "Bring tissues")
@@ -50,7 +52,7 @@ class QuizRanker(private val a: Answers, private val home: Household, private va
 
     /** Fits as far as a list entry can tell. */
     fun mayFit(i: AngItem): Boolean =
-        i !in home.seen && (if (i.isMovie) a.movies else a.shows) &&
+        i !in home.seen && QuizTmdb.ANIMATION !in i.genres && (if (i.isMovie) a.movies else a.shows) &&
             a.all(Q.NOPE).none { n -> touches(i, Quiz.nopes[n].orEmpty()) > 0 } &&
             genreFits(i, null)
 
@@ -64,12 +66,14 @@ class QuizRanker(private val a: Answers, private val home: Household, private va
         inGenre(g, d.item, d.keywords) && (subs.isEmpty() || subs.any { it.matches(d.item, d.keywords) })
     }
 
-    /** Fits for real, from its own page: kind, genre, age, language, length (films), and on one of the chosen apps now. */
+    /** Fits for real, from its own page: kind, genre, age, language, length (films), and on one of your apps now. */
     fun fits(d: Details): Boolean {
         val i = d.item
         if (!mayFit(i) || !genreFits(i, d.keywords)) return false
         if (!i.isMovie && a.mini != d.miniseries && a.one(Q.KIND) != "mix") return false
         if (a.one(Q.LANGUAGE) == "en" && d.language != "en" || a.one(Q.LANGUAGE) == "foreign" && d.language == "en") return false
+        if (!QuizTmdb.worthReading(i.isMovie, d.language, i.popularity, d.votes)) return false
+        if (d.keywords.any { it in cartoons }) return false
         if (service(d) == null) return false
         val range = Quiz.dates(a, today)
         // Just landed on an app, and not some old film that came back.
@@ -82,14 +86,12 @@ class QuizRanker(private val a: Answers, private val home: Household, private va
         return !(i.isMovie && minutes != null && d.minutes != null && d.minutes !in minutes)
     }
 
-    private val chosenApps = a.all(Q.APPS).let { names -> home.providers.filter { names.isEmpty() || it.name in names } }
-
     /** The app it's on, or for something this new, the app whose network made it (listings can lag a day or so). */
     fun service(d: Details): String? =
-        chosenApps.firstOrNull { p -> p.tmdbIds.any { it in d.providerIds } }?.name
-            ?: chosenApps.firstOrNull { p -> p.tmdbNetworks.any { it in d.networkIds } }?.name
+        home.providers.firstOrNull { p -> p.tmdbIds.any { it in d.providerIds } }?.name
+            ?: home.providers.firstOrNull { p -> p.tmdbNetworks.any { it in d.networkIds } }?.name
                 ?.takeIf { d.providerIds.isEmpty() && d.item.date?.let { ChronoUnit.DAYS.between(it, today) in 0..14 } == true }
-            ?: home.landed[d.item.key]?.service?.takeIf { s -> chosenApps.any { it.name == s } }
+            ?: home.landed[d.item.key]?.service?.takeIf { s -> home.providers.any { it.name == s } }
 
     /** How well a title fits. [d] adds length, seasons and keywords once its page has loaded. */
     fun score(c: Candidate, d: Details? = null, duels: List<Duel> = emptyList()): Double {
@@ -103,6 +105,7 @@ class QuizRanker(private val a: Answers, private val home: Household, private va
             "gem" -> s += quality - 0.5 * buzz
             "best" -> s += 1.2 * quality
         }
+        if (c.language != "en" && !abroad) s -= 1.5
         mood?.let { m ->
             s += 1.3 * touches(i, m.plus).coerceAtMost(2) - 1.4 * touches(i, m.minus)
             if (d != null) s += 0.8 * m.words.count { w -> d.keywords.any { it.contains(w) } }.coerceAtMost(2)
@@ -154,7 +157,10 @@ class QuizRanker(private val a: Answers, private val home: Household, private va
         val out = mutableListOf<Details>()
         while (out.size < n && left.isNotEmpty()) {
             val lonely = a.one(Q.KIND) == "mix" && out.size >= n - 2 && out.map { it.item.isMovie }.distinct().size == 1
-            val pool = left.filter { !lonely || it.first.item.isMovie != out[0].item.isMovie }.ifEmpty { left }
+            // Mainly English: one foreign hit at most, unless that's what you asked for.
+            val enough = !abroad && out.any { it.language != "en" }
+            val open = left.filter { !enough || it.first.language == "en" }.ifEmpty { left }
+            val pool = open.filter { !lonely || it.first.item.isMovie != out[0].item.isMovie }.ifEmpty { open }
             val best = pool.maxBy { (d, s) -> s - 0.9 * out.sumOf { likeness(it.item, d.item) } }
             out += best.first
             left -= best
@@ -191,6 +197,9 @@ class QuizRanker(private val a: Answers, private val home: Household, private va
     }
 
     companion object {
+        /** Tags of animation TMDB didn't file under that genre. */
+        private val cartoons = setOf("anime", "adult animation", "animation")
+
         /** 0 (nothing in common) to 1 (same genres). */
         fun likeness(x: AngItem, y: AngItem): Double {
             val both = (x.genres + y.genres).toSet()

@@ -7,7 +7,7 @@ enum class Q {
     WHO, KIND, GENRE,
     /** One follow-up per genre you picked: "Reality" → dating, competition, cooking... */
     SUB1, SUB2, SUB3,
-    AGE, LENGTH, COMMIT, APPS, BUZZ, LANGUAGE,
+    AGE, LENGTH, COMMIT, BUZZ, LANGUAGE,
     MOOD, FOCUS, DARK, FAMILIAR, NOPE,
     /** "Which one's closer?": two real titles still in the running. */
     DUEL1, DUEL2,
@@ -82,13 +82,12 @@ object Quiz {
         Genre(Option("reality", "🌹", "Reality"), tv = listOf(10764)),
         Genre(Option("sports", "🏀", "Sports"), movieKeywords = listOf("sports"), tvKeywords = listOf("sports")),
         Genre(Option("history", "⚔️", "History & war"), listOf(36, 10752), listOf(10768)),
-        Genre(Option("animation", "🎨", "Animation"), listOf(16), listOf(16)),
         Genre(Option("family", "🧸", "Family"), listOf(10751), listOf(10751)),
     )
 
     /** "Hard no's": the TMDB genres each one rules out. */
     val nopes = mapOf(
-        "horror" to setOf(27), "animation" to setOf(16), "reality" to setOf(10764), "doc" to setOf(99),
+        "horror" to setOf(27), "reality" to setOf(10764), "doc" to setOf(99),
         "war" to setOf(10752, 10768), "romance" to setOf(10749), "music" to setOf(10402),
     )
 
@@ -96,13 +95,12 @@ object Quiz {
      * The questions for these answers, 10 to 15 of them: a follow-up for each genre, seasons only for shows, "how dark?" not when
      * you asked for a laugh, hard no's only when any genre goes, and face-offs to fill up.
      */
-    fun plan(a: Answers, apps: List<String>, hasTaste: Boolean): List<Q> {
+    fun plan(a: Answers, hasTaste: Boolean): List<Q> {
         val base = buildList {
             add(Q.WHO); add(Q.KIND); add(Q.GENRE)
             addAll(subQuestions.take(a.all(Q.GENRE).size))
             add(Q.AGE); add(Q.LENGTH)
             if (a.one(Q.KIND) == "show") add(Q.COMMIT)
-            if (apps.size > 1) add(Q.APPS)
             add(Q.BUZZ); add(Q.LANGUAGE); add(Q.MOOD); add(Q.FOCUS)
             if (a.one(Q.MOOD) !in setOf("laugh", "cozy", "feelgood")) add(Q.DARK)
             if (hasTaste) add(Q.FAMILIAR)
@@ -114,9 +112,9 @@ object Quiz {
     }
 
     /** The questions that decide which titles are fetched; the rest only change their order. */
-    val poolQuestions = listOf(Q.WHO, Q.KIND, Q.GENRE, Q.SUB1, Q.SUB2, Q.SUB3, Q.AGE, Q.LENGTH, Q.APPS, Q.BUZZ, Q.LANGUAGE)
+    val poolQuestions = listOf(Q.WHO, Q.KIND, Q.GENRE, Q.SUB1, Q.SUB2, Q.SUB3, Q.AGE, Q.LENGTH, Q.BUZZ, Q.LANGUAGE)
 
-    fun question(q: Q, a: Answers, apps: List<String>): Question {
+    fun question(q: Q, a: Answers): Question {
         val you = when (a.one(Q.WHO)) { "both" -> "you two"; else -> "you" }
         val kind = a.one(Q.KIND)
         return when (q) {
@@ -167,8 +165,6 @@ object Quiz {
                 Option("done", "🏁", "Finished shows only", "No waiting on a cliffhanger"),
                 Option(ANY, "🤷", "Doesn't matter"),
             ))
-            Q.APPS -> Question(q, "Which apps are fair game?", "Pick any, then Next",
-                listOf(Option(ANY, "📱", "All of them", exclusive = true)) + apps.map { Option(it, "▶", it) }, max = apps.size)
             Q.BUZZ -> Question(q, "Famous or under the radar?", "", listOf(
                 Option("hot", "📈", "What everyone's watching", "No more spoilers at work"),
                 Option("gem", "💎", "Hidden gem", "Great, and barely anyone's seen it"),
@@ -177,8 +173,8 @@ object Quiz {
             ))
             Q.LANGUAGE -> Question(q, "Subtitles?", "", listOf(
                 Option("en", "🗣️", "English only", "No reading tonight"),
-                Option(ANY, "👍", "Fine by me", "English or not"),
-                Option("foreign", "🌍", "Yes, take me abroad", "Korean, Spanish, French..."),
+                Option(ANY, "👍", "Only if it's huge", "Mostly English, plus the odd big hit"),
+                Option("foreign", "🌍", "Yes, take me abroad", "The big hits: Korean, Spanish, French..."),
             ))
             Q.MOOD -> Question(q, "How do you want to feel after?", "", listOf(
                 Option("laugh", "🤣", "Like I laughed a lot"),
@@ -206,7 +202,7 @@ object Quiz {
             ))
             Q.NOPE -> Question(q, "Any hard no's?", "Pick up to 4, then Next", listOf(
                 Option(ANY, "😇", "Nope, all good", exclusive = true),
-                Option("horror", "👻", "Horror"), Option("animation", "🎨", "Animation"),
+                Option("horror", "👻", "Horror"),
                 Option("reality", "🌹", "Reality"), Option("doc", "🎥", "Documentaries"),
                 Option("war", "⚔️", "War"), Option("romance", "💘", "Romance"), Option("music", "🎤", "Musicals"),
             ).filter { it.id != "reality" || a.shows }, max = 4)

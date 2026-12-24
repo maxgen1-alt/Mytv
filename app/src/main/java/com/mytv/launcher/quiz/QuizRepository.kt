@@ -50,16 +50,14 @@ class QuizRepository(context: Context) {
     }
 
     private suspend fun queries(a: Answers, providers: List<WhereToWatch.Provider>): List<QuizTmdb.Query> {
-        val names = a.all(Q.APPS)
-        val chosen = providers.filter { names.isEmpty() || it.name in names }
         val words = keywords(a)
         val blocked = if (a.withAng) AngDiscovery.blockedKeywords.mapNotNull { keywordId(it) } else emptyList()
-        return QuizTmdb.queries(a, LocalDate.now(), chosen, words::get, blocked)
+        return QuizTmdb.queries(a, LocalDate.now(), providers, words::get, blocked)
     }
 
     /** Roughly how many titles are still in the running (the counter in the corner); null if unknown. */
     suspend fun count(a: Answers, providers: List<WhereToWatch.Provider>): Int? = coroutineScope {
-        val all = queries(a, providers)
+        val all = queries(a, providers).filter { !it.hits }
         val exact = all.filter { it.exact }.ifEmpty { all }
         exact.map { async { Tmdb.get(QuizTmdb.countPath(it), QuizTmdb::parseCount) } }.awaitAll()
             .filterNotNull().takeIf { it.isNotEmpty() }?.sum()

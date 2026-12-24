@@ -53,15 +53,28 @@ class Seen(ratings: List<Rated>, inProgress: Collection<String> = emptyList()) {
 
 /** TMDB queries and parsers for the quiz. */
 object QuizTmdb {
-    /** Kids, news, soaps, talk shows: never a pick. */
-    private val noShows = listOf(10762, 10763, 10766, 10767)
-    private val abroad = listOf("ko", "es", "fr", "ja", "de", "it")
+    const val ANIMATION = 16
+    /** Animation, kids, news, soaps, talk shows: never a pick. */
+    private val noShows = listOf(ANIMATION, 10762, 10763, 10766, 10767)
+    private val abroad = listOf("ko", "es", "fr", "he", "de", "it", "da", "ja")
+
+    /**
+     * Not in English? Then only a hit the size of Money Heist, Fauda or Campus Drivers. Those three
+     * were at 26-27 on TMDB's popularity in December 2026 (its top 2,000 shows); films score lower.
+     * Votes keep the classics in once the buzz fades.
+     */
+    fun worthReading(isMovie: Boolean, language: String, popularity: Double, votes: Int): Boolean =
+        language == "en" || popularity >= (if (isMovie) 10.0 else 20.0) || votes >= (if (isMovie) 3000 else 1000)
+
+    private const val ENGLISH = "&with_original_language=en"
 
     data class Query(
         val isMovie: Boolean,
         val params: String,
         /** For the exact kind asked for; false = the whole genre, as a backup. */
         val exact: Boolean = false,
+        /** Any language, next to the English lists: only there for the foreign hits. */
+        val hits: Boolean = false,
     )
 
     /** The lists matching the answers. [keyword]: TMDB keyword name → id. [blocked]: keyword ids never shown. */
@@ -91,13 +104,13 @@ object QuizTmdb {
             else -> (kinds + crossed).map { it to true } + whole.map { it to false }
         }
         val languages = when (a.one(Q.LANGUAGE)) {
-            "en" -> listOf("&with_original_language=en")
+            "en" -> listOf(ENGLISH)
             "foreign" -> abroad.map { "&with_original_language=$it" }
-            else -> listOf("")
+            else -> listOf(ENGLISH, "")
         }
-        val common = "include_adult=false&language=en-US" +
+        val common = "include_adult=false&language=en-US&without_genres=${(if (isMovie) listOf(ANIMATION) else noShows).joinToString("|")}" +
             (if (blocked.isNotEmpty()) "&without_keywords=${blocked.joinToString("|")}" else "") +
-            (if (!isMovie) "&without_genres=${noShows.joinToString("|")}" + (if (a.mini) "&with_type=2" else if (a.one(Q.KIND) == "show") "&with_type=0|3|4" else "") else "") +
+            (if (!isMovie) (if (a.mini) "&with_type=2" else if (a.one(Q.KIND) == "show") "&with_type=0|3|4" else "") else "") +
             (if (isMovie) Quiz.minutes(a, true)?.let { "&with_runtime.gte=${it.first}&with_runtime.lte=${it.last}" }.orEmpty() else "")
         val onApps = "&watch_region=US&with_watch_monetization_types=flatrate" +
             "&with_watch_providers=${providers.flatMap { it.tmdbIds }.distinct().joinToString("|")}"
@@ -117,7 +130,7 @@ object QuizTmdb {
             )
             else -> listOf("$onApps&first_air_date.gte=${r.start}&first_air_date.lte=${r.endInclusive}")
         }
-        sources.flatMap { s -> groups.flatMap { (g, exact) -> languages.map { l -> Query(isMovie, common + s + g + l, exact) } } }
+        sources.flatMap { s -> groups.flatMap { (g, exact) -> languages.map { l -> Query(isMovie, common + s + g + l, exact, hits = l.isEmpty()) } } }
     }
 
     private fun path(q: Query, sort: String, page: Int) = "/discover/${if (q.isMovie) "movie" else "tv"}?${q.params}$sort&page=$page"
@@ -125,6 +138,7 @@ object QuizTmdb {
     /** The pages to fetch for a list: by buzz, rating or both. [seed] varies the deeper page between quizzes. */
     fun pages(q: Query, a: Answers, seed: Int): List<String> {
         val popular = "&sort_by=popularity.desc"
+        if (q.hits) return listOf(path(q, popular, 1), path(q, popular, 2))
         if (a.one(Q.AGE) == "new") {
             // No minimum number of votes: something that came out today has none.
             val newest = "&sort_by=" + (if (q.isMovie) "primary_release_date.desc" else "first_air_date.desc")
@@ -132,7 +146,7 @@ object QuizTmdb {
         }
         // A backup list next to the exact ones: a page is plenty.
         if (!q.exact && a.wants.any { it.second.isNotEmpty() }) return listOf(path(q, popular, 1))
-        if (a.one(Q.LANGUAGE) == "foreign") return listOf(path(q, popular, 1), path(q, "&sort_by=vote_average.desc&vote_count.gte=150", 1))
+        if (a.one(Q.LANGUAGE) == "foreign") return listOf(path(q, popular, 1), path(q, "&sort_by=vote_count.desc", 1))
         return when (a.one(Q.BUZZ)) {
             "hot" -> (1..3).map { path(q, popular, it) }
             "gem" -> (1..4).map { path(q, "&sort_by=vote_average.desc&vote_count.gte=40&vote_count.lte=1200", it) }
@@ -148,10 +162,11 @@ object QuizTmdb {
         (JSONObject(json).optJSONArray("results") ?: JSONArray()).objects().mapNotNull { o ->
             if (o.optBoolean("adult")) return@mapNotNull null
             val genres = o.optJSONArray("genre_ids")?.let { a -> (0 until a.length()).map { a.optInt(it) } }.orEmpty()
-            if (!isMovie && genres.any { it in noShows }) return@mapNotNull null
+            if (ANIMATION in genres || !isMovie && genres.any { it in noShows }) return@mapNotNull null
             // No poster is almost always an empty page somebody just added.
             if (o.text("poster_path") == null) return@mapNotNull null
-            Candidate(item(o, isMovie, genres) ?: return@mapNotNull null, o.optInt("vote_count"), o.optString("original_language"))
+            val c = Candidate(item(o, isMovie, genres) ?: return@mapNotNull null, o.optInt("vote_count"), o.optString("original_language"))
+            c.takeIf { worthReading(isMovie, c.language, c.item.popularity, c.votes) }
         }
 
     fun detailsPath(id: Long, isMovie: Boolean) =

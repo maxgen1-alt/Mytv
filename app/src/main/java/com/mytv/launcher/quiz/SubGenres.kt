@@ -137,17 +137,9 @@ object SubGenres {
             sub("modernwar", "🚁", "Modern war", "vietnam war, iraq war, afghanistan war (2001-2021), military, cold war", "vietnam, iraq, afghanistan, cold war"),
             sub("realpeople", "📜", "Real people", "biography, based on true story, historical figure", "true story, real-life, biopic"),
         )),
-        "animation" to FollowUp("What kind of animation?", listOf(
-            sub("adultanim", "🍺", "For grown-ups", "adult animation, adult", "adult"),
-            sub("anime", "🍥", "Anime", "anime, based on manga", "anime, manga"),
-            sub("familyanim", "🧸", "Family", "family, friendship, talking animal", "", setOf(10751)),
-            sub("actionanim", "⚔️", "Action & fantasy", "superhero, magic, adventure, based on video game", "", setOf(28, 12, 14, 10759, 10765)),
-            sub("comedyanim", "😂", "Just funny", "satire, sitcom, cartoon", "", setOf(35)),
-        )),
         "family" to FollowUp("What kind of family night?", listOf(
             sub("familyadventure", "🗺️", "Adventure", "adventure, quest, treasure hunt", "adventure, quest, journey", setOf(12, 10759)),
             sub("familymagic", "🪄", "Magic & fantasy", "magic, fairy tale, fantasy world, witch", "magic, fairy tale, enchanted", setOf(14, 10765)),
-            sub("familyanimated", "🎨", "Animated", "cartoon, computer animation", "", setOf(16)),
             sub("familyfunny", "😂", "Funny", "family comedy, slapstick", "", setOf(35)),
             sub("animals", "🐶", "Animals", "dog, animals, horse, talking animal, human animal relationship", "dog, animal, horse, puppy"),
             sub("christmas", "🎄", "Holidays", "christmas, holiday, santa claus", "christmas, holiday, santa"),
