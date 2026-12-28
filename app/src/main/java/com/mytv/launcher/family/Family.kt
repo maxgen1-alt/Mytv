@@ -132,8 +132,15 @@ object Family {
 
     const val ROOT = "me"
 
-    /** Where the TVs look for a newer tree. The default branch's copy of the asset. */
-    const val URL = "https://raw.githubusercontent.com/maxgen1-alt/Mytv/main/app/src/main/assets/family.json"
+    /**
+     * Where the TVs look for a newer tree: the default branch's copy of the
+     * asset, then main, in case the branch is ever renamed. Tried in order,
+     * and the first one that answers with a tree wins.
+     */
+    val URLS = listOf(
+        "https://raw.githubusercontent.com/maxgen1-alt/Mytv/claude/chromecast-app-launcher-v0ltwe/app/src/main/assets/family.json",
+        "https://raw.githubusercontent.com/maxgen1-alt/Mytv/main/app/src/main/assets/family.json",
+    )
 
     /** The photographs that ship inside the app, by the name used in family.json. */
     internal val photosByName: Map<String, Int> = mapOf(

@@ -47,13 +47,18 @@ object FamilyStore {
 
     /** Asks GitHub for a newer tree. Quiet about failures: the TV is often offline. */
     suspend fun refresh(context: Context) = withContext(Dispatchers.IO) {
-        val body = runCatching {
-            http.newCall(Request.Builder().url(Family.URL).build()).execute().use { response ->
-                if (!response.isSuccessful) null else response.body?.string()
-            }
-        }.getOrNull() ?: return@withContext
-
-        val parsed = Family.parse(body) ?: return@withContext
+        var body: String? = null
+        var parsed: Pair<Tree, String>? = null
+        for (url in Family.URLS) {
+            body = runCatching {
+                http.newCall(Request.Builder().url(url).build()).execute().use { response ->
+                    if (!response.isSuccessful) null else response.body?.string()
+                }
+            }.getOrNull()
+            parsed = body?.let(Family::parse)
+            if (parsed != null) break
+        }
+        if (body == null || parsed == null) return@withContext
         if (parsed.second <= Family.updated && parsed.first.people.size == Family.tree.people.size) return@withContext
 
         runCatching { File(context.filesDir, CACHE).writeText(body) }
