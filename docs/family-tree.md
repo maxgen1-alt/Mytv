@@ -1,0 +1,65 @@
+# Adding someone to the family tree
+
+The tree the TVs show is one file: `app/src/main/assets/family.json`.
+Edit it, commit it to `main`, and every TV picks it up the next time the
+Family Tree screen is opened. No new version of the app, nothing to install.
+
+How it works: the app ships with a copy of that file, so the tree is there
+the moment you open the screen even with no internet. It then fetches
+`family.json` from `main` and, if that one is newer, swaps to it and keeps
+it for next time. A download that is broken or is not a tree is thrown
+away, so nothing on the internet can empty the screen.
+
+## One person
+
+```json
+{
+ "id": "lora-r",
+ "name": "Lora Rozenfeld",
+ "branch": "ROZENFELD",
+ "living": true,
+ "father": "someone-id",
+ "mother": "someone-id",
+ "spouses": ["someone-id"],
+ "siblingsNamed": ["ilya-r"],
+ "relatives": ["anthony-v"],
+ "years": "1936 - 2015",
+ "place": "Odessa",
+ "facts": ["One short line.", "Another."],
+ "photo": "eric",
+ "photoUrl": "https://example.com/picture.jpg"
+}
+```
+
+Only `id`, `name` and `branch` are needed. The rest can be left out.
+
+- `id` is yours to choose, lowercase with hyphens, and must be unique.
+- `branch` is one of GENDLER, MORDKOVICH, KRIVOSHEYEV, VINOGRADOV,
+  ROZENFELD, ALEKSEYEV. It only sets the colour.
+- `father` and `mother` are ids. Children, brothers and sisters work
+  themselves out from those, so you never list them.
+- `siblingsNamed` is for a brother or sister whose shared parents we cannot
+  name, and `relatives` for someone certainly in the family whose exact link
+  is still open. Both have to be written on both people.
+- `spouses` has to be written on both people too.
+- `photo` names a picture that ships in the app (`fam_eric.webp` is
+  `"eric"`). `photoUrl` is for a new picture, loaded over the internet.
+- `updated` at the top of the file is the date the TVs compare, so move it
+  forward whenever you add someone.
+
+## Rules the tests enforce
+
+`./gradlew testDebugUnitTest` checks the file on every push:
+
+- ids are unique, and every father, mother, spouse and relative exists;
+- marriages and sideways links are written on both sides;
+- everyone can be reached by walking out from Maximilian, so nobody is
+  stranded where the remote cannot get to them;
+- nobody is their own ancestor;
+- living people have no dates;
+- a named photograph exists in the app.
+
+## Living people
+
+Names and relationships only, no dates. The children get names and parents
+and nothing else. Keep it that way.

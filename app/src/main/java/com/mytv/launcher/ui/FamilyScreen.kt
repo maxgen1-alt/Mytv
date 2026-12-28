@@ -55,8 +55,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
+import androidx.compose.ui.platform.LocalContext
+import coil.compose.AsyncImage
 import com.mytv.launcher.family.Family
+import com.mytv.launcher.family.FamilyStore
 import com.mytv.launcher.family.Person
+import com.mytv.launcher.family.Tree
 
 /**
  * The family tree, built for a remote control: one person in the middle, the
@@ -65,12 +69,25 @@ import com.mytv.launcher.family.Person
  */
 @Composable
 fun FamilyScreen() {
+    val context = LocalContext.current
+    // Whatever we already have goes up at once; a newer family.json from the
+    // repository swaps in behind it, usually within a second or two.
+    LaunchedEffect(Unit) {
+        FamilyStore.loadLocal(context)
+        FamilyStore.refresh(context)
+    }
+    val tree = Family.tree
     var currentId by remember { mutableStateOf(Family.ROOT) }
     // +1 when we climb to an older generation, -1 going down, 0 sideways.
     var direction by remember { mutableStateOf(0) }
     val trail = remember { mutableStateOf(listOf(Family.ROOT)) }
 
-    val person = Family[currentId] ?: return
+    val person = tree[currentId] ?: tree[Family.ROOT] ?: run {
+        Box(Modifier.fillMaxSize().background(Palette.Background), contentAlignment = Alignment.Center) {
+            Text("Loading the family...", color = Palette.InkSoft, fontSize = 16.sp)
+        }
+        return
+    }
     val go: (Person, Int) -> Unit = { p, dir ->
         if (p.id != currentId) {
             direction = dir
@@ -93,7 +110,7 @@ fun FamilyScreen() {
     ) {
         Column(Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 30.dp)) {
 
-            FamilyHeader(person, trail.value)
+            FamilyHeader(person, trail.value, tree)
 
             Spacer(Modifier.height(18.dp))
 
@@ -118,11 +135,11 @@ fun FamilyScreen() {
                 // Parents first, so climbing the tree is the easy move. Whichever
                 // row comes first takes the focus when a new person opens.
                 val rows = listOf(
-                    Triple("Parents", Family.parents(person), 1),
-                    Triple("Partner", Family.partners(person), 0),
-                    Triple("Brothers and sisters", Family.siblings(person), 0),
-                    Triple("Children", Family.children(person), -1),
-                    Triple("Related", Family.relatives(person), 0),
+                    Triple("Parents", tree.parents(person), 1),
+                    Triple("Partner", tree.partners(person), 0),
+                    Triple("Brothers and sisters", tree.siblings(person), 0),
+                    Triple("Children", tree.children(person), -1),
+                    Triple("Related", tree.relatives(person), 0),
                 ).filter { it.second.isNotEmpty() }
 
                 Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
@@ -133,7 +150,8 @@ fun FamilyScreen() {
             }
 
             Text(
-                "Press back to leave  ·  ${Family.all.size} people  ·  ${Family.all.count { it.photo != null }} photographs",
+                "Press back to leave  ·  ${tree.people.size} people  ·  ${tree.withPictures} photographs" +
+                    if (Family.updated.isNotBlank()) "  ·  last added to ${Family.updated}" else "",
                 color = Palette.InkSoft, fontSize = 13.sp,
             )
         }
@@ -141,8 +159,8 @@ fun FamilyScreen() {
 }
 
 @Composable
-private fun FamilyHeader(person: Person, trail: List<String>) {
-    val gen = Family.generation(person.id)
+private fun FamilyHeader(person: Person, trail: List<String>, tree: Tree) {
+    val gen = tree.generation(person.id)
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Family", color = Palette.Ink, fontSize = 30.sp, fontWeight = FontWeight.Bold)
@@ -168,7 +186,7 @@ private fun FamilyHeader(person: Person, trail: List<String>) {
         Spacer(Modifier.height(6.dp))
         // The path you took to get here, oldest step first.
         Text(
-            trail.mapNotNull { Family[it]?.name?.substringBefore(" (")?.substringBefore(",") }.joinToString("  ›  "),
+            trail.mapNotNull { tree[it]?.name?.substringBefore(" (")?.substringBefore(",") }.joinToString("  ›  "),
             color = Palette.InkSoft.copy(alpha = 0.7f), fontSize = 12.sp, maxLines = 1,
         )
     }
@@ -285,13 +303,21 @@ private fun Avatar(p: Person, size: androidx.compose.ui.unit.Dp) {
         Modifier
             .size(size)
             .clip(CircleShape)
-            .background(Color(p.branch.color).copy(alpha = if (p.photo == null) 0.3f else 0.1f))
+            .background(Color(p.branch.color).copy(alpha = if (p.hasPicture) 0.1f else 0.3f))
             .border(2.dp, Color(p.branch.color).copy(alpha = 0.55f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        if (p.photo != null) {
+        val res = p.photoRes
+        if (res != null) {
             Image(
-                painter = painterResource(p.photo),
+                painter = painterResource(res),
+                contentDescription = p.name,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize().clip(CircleShape),
+            )
+        } else if (!p.photoUrl.isNullOrBlank()) {
+            AsyncImage(
+                model = p.photoUrl,
                 contentDescription = p.name,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize().clip(CircleShape),

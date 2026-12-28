@@ -1,0 +1,928 @@
+{
+ "updated": "2026-12-28",
+ "note": "The family tree behind the Family row. Edit this file and the TVs pick it up.",
+ "people": [
+  {
+   "id": "me",
+   "name": "Maximilian Gendler",
+   "branch": "GENDLER",
+   "living": true,
+   "father": "vyacheslav",
+   "mother": "valentina",
+   "spouses": [
+    "angelica"
+   ],
+   "years": "b. 1996",
+   "place": "Brooklyn, New York",
+   "facts": [
+    "The person this whole tree is built out from.",
+    "Married Angelica on 29 August 2026.",
+    "First of the line born outside Odessa."
+   ]
+  },
+  {
+   "id": "angelica",
+   "name": "Angelica Rozenfeld",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "ilya-r",
+   "mother": "zhanna-r",
+   "spouses": [
+    "me"
+   ],
+   "place": "Brooklyn, New York",
+   "facts": [
+    "Married Maximilian on 29 August 2026.",
+    "The youngest of three."
+   ]
+  },
+  {
+   "id": "maksim-r",
+   "name": "Maksim Rozenfeld",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "ilya-r",
+   "mother": "zhanna-r",
+   "spouses": [
+    "anna-s"
+   ],
+   "facts": [
+    "Angelica's brother."
+   ]
+  },
+  {
+   "id": "anna-s",
+   "name": "Anna Stanislavskaya",
+   "branch": "ROZENFELD",
+   "living": true,
+   "spouses": [
+    "maksim-r"
+   ],
+   "facts": [
+    "Married to Maksim."
+   ]
+  },
+  {
+   "id": "bratislav-r",
+   "name": "Bratislav (Steve) Rozenfeld",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "ilya-r",
+   "mother": "zhanna-r",
+   "spouses": [
+    "amanda-p"
+   ],
+   "facts": [
+    "Angelica's brother. Goes by Steve."
+   ]
+  },
+  {
+   "id": "amanda-p",
+   "name": "Amanda Peremen",
+   "branch": "ROZENFELD",
+   "living": true,
+   "spouses": [
+    "bratislav-r"
+   ],
+   "facts": [
+    "Steve's former wife."
+   ]
+  },
+  {
+   "id": "dylan-r",
+   "name": "Dylan Rozenfeld",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "maksim-r",
+   "mother": "anna-s"
+  },
+  {
+   "id": "landyn-r",
+   "name": "Landyn Rozenfeld",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "maksim-r",
+   "mother": "anna-s"
+  },
+  {
+   "id": "leighton-r",
+   "name": "Leighton Rozenfeld",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "bratislav-r",
+   "mother": "amanda-p"
+  },
+  {
+   "id": "miliano-r",
+   "name": "Miliano Rozenfeld",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "bratislav-r",
+   "mother": "amanda-p"
+  },
+  {
+   "id": "lennox-r",
+   "name": "Lennox Rozenfeld",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "bratislav-r",
+   "mother": "amanda-p"
+  },
+  {
+   "id": "ilya-r",
+   "name": "Ilya Rozenfeld",
+   "branch": "ROZENFELD",
+   "living": true,
+   "spouses": [
+    "zhanna-r"
+   ],
+   "siblingsNamed": [
+    "lora-r"
+   ],
+   "place": "Evpatoria, Crimea",
+   "facts": [
+    "Angelica's father.",
+    "From Evpatoria, in Crimea.",
+    "He has a sister, Lora."
+   ]
+  },
+  {
+   "id": "lora-r",
+   "name": "Lora Rozenfeld",
+   "branch": "ROZENFELD",
+   "living": true,
+   "siblingsNamed": [
+    "ilya-r"
+   ],
+   "facts": [
+    "Ilya's sister, so Angelica's aunt.",
+    "Rozenfeld is her maiden name. Whether she married into another is not recorded here."
+   ]
+  },
+  {
+   "id": "zhanna-r",
+   "name": "Zhanna Rozenfeld",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "rusovskiy",
+   "mother": "yelena-rus",
+   "spouses": [
+    "ilya-r"
+   ],
+   "place": "Evpatoria, Crimea",
+   "facts": [
+    "Angelica's mother.",
+    "From Evpatoria, in Crimea."
+   ]
+  },
+  {
+   "id": "yelena-rus",
+   "name": "Yelena Rusovskaya",
+   "branch": "ROZENFELD",
+   "living": true,
+   "spouses": [
+    "rusovskiy"
+   ],
+   "facts": [
+    "Zhanna's mother."
+   ]
+  },
+  {
+   "id": "rusovskiy",
+   "name": "Rusovskiy",
+   "branch": "ROZENFELD",
+   "living": true,
+   "spouses": [
+    "yelena-rus"
+   ],
+   "facts": [
+    "Yelena's husband. His first name is not recorded yet."
+   ]
+  },
+  {
+   "id": "vyacheslav",
+   "name": "Vyacheslav Gendler",
+   "branch": "GENDLER",
+   "living": true,
+   "father": "eric",
+   "mother": "rita",
+   "spouses": [
+    "valentina"
+   ],
+   "place": "Odessa, Ukraine",
+   "facts": [
+    "Born in Odessa.",
+    "Came to the United States in 1991."
+   ]
+  },
+  {
+   "id": "valentina",
+   "name": "Valentina Krivosheyeva",
+   "branch": "KRIVOSHEYEV",
+   "living": true,
+   "father": "aleksandr",
+   "mother": "alla",
+   "spouses": [
+    "vyacheslav"
+   ],
+   "place": "Odessa, Ukraine",
+   "facts": [
+    "Born in Odessa.",
+    "Came to the United States in 1991.",
+    "Her sister is Anna."
+   ]
+  },
+  {
+   "id": "anna-alek",
+   "name": "Anna Alekseyeva",
+   "branch": "KRIVOSHEYEV",
+   "living": true,
+   "father": "aleksandr",
+   "mother": "alla",
+   "spouses": [
+    "aleksey-alek"
+   ],
+   "facts": [
+    "Valentina's sister."
+   ]
+  },
+  {
+   "id": "aleksey-alek",
+   "name": "Aleksey Alekseyev",
+   "branch": "ALEKSEYEV",
+   "living": true,
+   "spouses": [
+    "anna-alek"
+   ],
+   "facts": [
+    "Married to Anna."
+   ]
+  },
+  {
+   "id": "liza-idel",
+   "name": "Liza Idelchik",
+   "branch": "ALEKSEYEV",
+   "living": true,
+   "father": "aleksey-alek",
+   "mother": "anna-alek",
+   "spouses": [
+    "eugene-idel"
+   ],
+   "facts": [
+    "Maximilian's cousin."
+   ]
+  },
+  {
+   "id": "eugene-idel",
+   "name": "Eugene Idelchik",
+   "branch": "ALEKSEYEV",
+   "living": true,
+   "spouses": [
+    "liza-idel"
+   ],
+   "facts": [
+    "Married to Liza.",
+    "Best man at Maximilian's wedding."
+   ]
+  },
+  {
+   "id": "luca-idel",
+   "name": "Luca Idelchik",
+   "branch": "ALEKSEYEV",
+   "living": true,
+   "father": "eugene-idel",
+   "mother": "liza-idel"
+  },
+  {
+   "id": "ryan-idel",
+   "name": "Ryan Idelchik",
+   "branch": "ALEKSEYEV",
+   "living": true,
+   "father": "eugene-idel",
+   "mother": "liza-idel"
+  },
+  {
+   "id": "kirill-alek",
+   "name": "Kirill Alekseyev",
+   "branch": "ALEKSEYEV",
+   "living": true,
+   "father": "aleksey-alek",
+   "mother": "anna-alek",
+   "spouses": [
+    "sophia-alek",
+    "farah-alek"
+   ],
+   "facts": [
+    "Maximilian's cousin."
+   ]
+  },
+  {
+   "id": "farah-alek",
+   "name": "Farah Alekseyeva",
+   "branch": "ALEKSEYEV",
+   "living": true,
+   "spouses": [
+    "kirill-alek"
+   ],
+   "facts": [
+    "Kirill's former wife. Born Muhamed."
+   ]
+  },
+  {
+   "id": "sophia-alek",
+   "name": "Sophia Alekseyeva",
+   "branch": "ALEKSEYEV",
+   "living": true,
+   "spouses": [
+    "kirill-alek"
+   ],
+   "facts": [
+    "Married to Kirill."
+   ]
+  },
+  {
+   "id": "aiden-alek",
+   "name": "Aiden Alekseyev",
+   "branch": "ALEKSEYEV",
+   "living": true,
+   "father": "kirill-alek",
+   "mother": "farah-alek"
+  },
+  {
+   "id": "eric",
+   "name": "Eric Gendler",
+   "branch": "GENDLER",
+   "father": "abram",
+   "mother": "liza-g",
+   "spouses": [
+    "rita"
+   ],
+   "years": "1936 – 2015",
+   "place": "Odessa",
+   "facts": [
+    "An only child.",
+    "His father went to the war and did not come back, so he grew up without him.",
+    "His mother's family came out of the Zhytomyr country, north of Odessa."
+   ],
+   "photo": "eric"
+  },
+  {
+   "id": "rita",
+   "name": "Rita Mordkovich",
+   "branch": "MORDKOVICH",
+   "father": "beniamin",
+   "mother": "fanya",
+   "spouses": [
+    "eric"
+   ],
+   "years": "b. 1939",
+   "place": "Odessa",
+   "facts": [
+    "One of two sisters. The other was Zoya.",
+    "Her mother Fanya's family, the Sharkanskys, are the best documented line in this tree."
+   ],
+   "photo": "rita"
+  },
+  {
+   "id": "aleksandr",
+   "name": "Aleksandr Grigoryevich Krivosheyev",
+   "branch": "KRIVOSHEYEV",
+   "father": "grigory",
+   "mother": "evgeniya",
+   "spouses": [
+    "alla"
+   ],
+   "years": "b. 1937",
+   "place": "Odessa",
+   "facts": [
+    "His Jewish name is Aron, and that is the name on his 1942 evacuation card.",
+    "Evacuated as a small boy to the Marksshtadt district on the Volga, with his brother and his grandmother.",
+    "He carries his mother's surname, not his father's: she was born a Krivosheyeva.",
+    "His older brother Abram was born in 1933, up in Polotsk."
+   ]
+  },
+  {
+   "id": "alla",
+   "name": "Alla Yakovlevna Vinogradova",
+   "branch": "VINOGRADOV",
+   "father": "yakov",
+   "mother": "leya-k",
+   "spouses": [
+    "aleksandr"
+   ],
+   "place": "Odessa",
+   "facts": [
+    "Evacuated as a child: first to Siberia, then to Dushanbe. She was four.",
+    "Her sister is Gerta.",
+    "Most of what this tree knows about the Vinograd and Kalinsky families came from her."
+   ]
+  },
+  {
+   "id": "abram",
+   "name": "Abram Gendler",
+   "branch": "GENDLER",
+   "spouses": [
+    "liza-g"
+   ],
+   "facts": [
+    "Died in the Second World War. The family thinks he was a soldier, and that there was a death notice.",
+    "His patronymic is not known, which is the single biggest gap in the Gendler line.",
+    "Russian records would write him Абрам or Авраам."
+   ]
+  },
+  {
+   "id": "liza-g",
+   "name": "Yelizaveta (Liza) Isaakovna Gorodnitskaya",
+   "branch": "GENDLER",
+   "father": "isaak-g",
+   "spouses": [
+    "abram"
+   ],
+   "facts": [
+    "Eric's mother.",
+    "Her father or grandfather was killed in a pogrom in Ukraine.",
+    "Her nephews, Leonid and Anatoly Mayzlish, lived in Zhytomyr."
+   ]
+  },
+  {
+   "id": "isaak-g",
+   "name": "Isaak Gorodnitsky",
+   "branch": "GENDLER",
+   "facts": [
+    "Known only from his daughter's patronymic, Isaakovna.",
+    "A strong candidate: Aizik Yankelevich Gorodnitsky, 46, a factory worker killed by insurgents at Kamenny Brod on 9 July 1919. Aizik is the same name as Isaak.",
+    "That man's widow was called Elya Peisakhovna, and she reported his death in 1925."
+   ]
+  },
+  {
+   "id": "beniamin",
+   "name": "Beniamin Mordkovich",
+   "branch": "MORDKOVICH",
+   "spouses": [
+    "fanya"
+   ],
+   "facts": [
+    "Died in the 1950s, the family thinks from an injury he took in the war.",
+    "Geni writes him Бениамин Мордкович."
+   ],
+   "photo": "beniamin"
+  },
+  {
+   "id": "fanya",
+   "name": "Fanya Sharkanskaya",
+   "branch": "MORDKOVICH",
+   "father": "iosif",
+   "mother": "zosya",
+   "spouses": [
+    "beniamin"
+   ],
+   "years": "b. 1902",
+   "place": "Odessa",
+   "facts": [
+    "Her birth is in the Odessa rabbinate register for 1902.",
+    "One of at least six children of Iosif and Zislya."
+   ],
+   "photo": "fanya"
+  },
+  {
+   "id": "iosif",
+   "name": "Iosif (Ios) Itskovich Sharkansky",
+   "branch": "MORDKOVICH",
+   "father": "itsko",
+   "spouses": [
+    "zosya"
+   ],
+   "years": "b. 1877",
+   "place": "Odessa",
+   "facts": [
+    "The registers write him Іось Ицковъ, so his father was Itsko.",
+    "He married Zislya in 1894, and the marriage record is the oldest document in this archive."
+   ],
+   "photo": "iosif"
+  },
+  {
+   "id": "zosya",
+   "name": "Zosya (Zislya) Sharkanskaya, born Skralivetskaya",
+   "branch": "MORDKOVICH",
+   "father": "shlema-yankel",
+   "spouses": [
+    "iosif"
+   ],
+   "place": "Odessa",
+   "facts": [
+    "The family says Zosya. The registers say Зисля, Zislya. Same woman.",
+    "Married Iosif in 1894."
+   ],
+   "photo": "zosya"
+  },
+  {
+   "id": "itsko",
+   "name": "Itsko (Yitzhak) Sharkansky",
+   "branch": "MORDKOVICH",
+   "facts": [
+    "Known from his son's patronymic, Itskovich."
+   ]
+  },
+  {
+   "id": "shlema-yankel",
+   "name": "Shlema-Yankel Skralivetsky",
+   "branch": "MORDKOVICH",
+   "facts": [
+    "Zislya's father, from her marriage record."
+   ]
+  },
+  {
+   "id": "izrail",
+   "name": "Izrail (Isroel) Sharkansky",
+   "branch": "MORDKOVICH",
+   "father": "iosif",
+   "mother": "zosya",
+   "spouses": [
+    "lyubov"
+   ],
+   "years": "b. 1906",
+   "facts": [
+    "Fanya's brother. His birth is in the 1906 register."
+   ],
+   "photo": "izrail"
+  },
+  {
+   "id": "lyubov",
+   "name": "Lyubov Sharkanskaya, born Chudnovskaya",
+   "branch": "MORDKOVICH",
+   "spouses": [
+    "izrail"
+   ],
+   "photo": "lyubov"
+  },
+  {
+   "id": "tsetsilia",
+   "name": "Tsetsilia Sharkanskaya",
+   "branch": "MORDKOVICH",
+   "father": "iosif",
+   "mother": "zosya",
+   "facts": [
+    "Fanya's sister."
+   ],
+   "photo": "tsetsilia"
+  },
+  {
+   "id": "berta",
+   "name": "Berta Sharkanskaya",
+   "branch": "MORDKOVICH",
+   "father": "iosif",
+   "mother": "zosya",
+   "facts": [
+    "Fanya's sister."
+   ],
+   "photo": "berta"
+  },
+  {
+   "id": "raya",
+   "name": "Raya Sharkanskaya",
+   "branch": "MORDKOVICH",
+   "father": "iosif",
+   "mother": "zosya",
+   "facts": [
+    "Fanya's sister. Her husband's surname was Kantarzhi."
+   ]
+  },
+  {
+   "id": "shmil",
+   "name": "Shmil Sharkansky",
+   "branch": "MORDKOVICH",
+   "father": "iosif",
+   "mother": "zosya",
+   "years": "b. 1896",
+   "facts": [
+    "Found in the register, not on the family's tree. What became of him is not known."
+   ]
+  },
+  {
+   "id": "shlema-freida",
+   "name": "Shlema-Freida Skralivetskaya",
+   "branch": "MORDKOVICH",
+   "father": "itsko",
+   "spouses": [
+    "volf"
+   ],
+   "facts": [
+    "Geni puts her as Iosif's sister, which would make Itsko her father too. Not proven."
+   ],
+   "photo": "shlema_freida"
+  },
+  {
+   "id": "volf",
+   "name": "Volf Yankelevich Skralivetsky",
+   "branch": "MORDKOVICH",
+   "spouses": [
+    "shlema-freida"
+   ],
+   "photo": "volf"
+  },
+  {
+   "id": "zoya",
+   "name": "Zoya Kolker, born Mordkovich",
+   "branch": "MORDKOVICH",
+   "father": "beniamin",
+   "mother": "fanya",
+   "spouses": [
+    "misha-kolker"
+   ],
+   "facts": [
+    "Rita's sister."
+   ],
+   "photo": "zoya"
+  },
+  {
+   "id": "misha-kolker",
+   "name": "Misha Kolker",
+   "branch": "MORDKOVICH",
+   "living": true,
+   "spouses": [
+    "zoya"
+   ]
+  },
+  {
+   "id": "grigory",
+   "name": "Grigory Bard",
+   "branch": "KRIVOSHEYEV",
+   "spouses": [
+    "evgeniya"
+   ],
+   "siblingsNamed": [
+    "tsilya"
+   ],
+   "facts": [
+    "Aleksandr's father, and his mother's first husband.",
+    "He was not there when Aleksandr was born, and the family has never agreed on what happened to him.",
+    "His sister was Tsilya, who married Victor Volotsenko.",
+    "Not one record of him has been found anywhere yet."
+   ]
+  },
+  {
+   "id": "evgeniya",
+   "name": "Evgeniya (Raisa) Abramovna Krivosheyeva",
+   "branch": "KRIVOSHEYEV",
+   "father": "abram-k-gf",
+   "mother": "sima-k",
+   "spouses": [
+    "grigory"
+   ],
+   "facts": [
+    "Evgeniya on paper, Raisa at home.",
+    "Born a Krivosheyeva, which is why her sons carry that name and not their father's.",
+    "Married three times. The last, in the 1970s, is where the name Teplitskaya came from."
+   ]
+  },
+  {
+   "id": "abram-k-gf",
+   "name": "Abram Krivosheyev",
+   "branch": "KRIVOSHEYEV",
+   "spouses": [
+    "sima-k"
+   ],
+   "facts": [
+    "Known from his daughter's patronymic, Abramovna.",
+    "His grandson born in 1933 was named Abram, which in this tradition means he had already died."
+   ]
+  },
+  {
+   "id": "sima-k",
+   "name": "Sima Berkovna Krivosheyeva",
+   "branch": "KRIVOSHEYEV",
+   "father": "berko-k",
+   "spouses": [
+    "abram-k-gf"
+   ],
+   "years": "b. 1893",
+   "place": "Pskov",
+   "facts": [
+    "On the 1942 evacuation list with her two grandsons, her father written as Bert, a clerk's spelling of Berko.",
+    "The family came from Polotsk, which Aleksandr confirmed himself."
+   ]
+  },
+  {
+   "id": "berko-k",
+   "name": "Berko",
+   "branch": "KRIVOSHEYEV",
+   "facts": [
+    "Known only from Sima's patronymic. His surname is unknown, because Krivosheyeva was her married name."
+   ]
+  },
+  {
+   "id": "tsilya",
+   "name": "Tsilya Volotsenko, born Bard",
+   "branch": "KRIVOSHEYEV",
+   "spouses": [
+    "victor-v"
+   ],
+   "siblingsNamed": [
+    "grigory"
+   ],
+   "facts": [
+    "Grigory's sister, and the only other Bard the family can name.",
+    "The best hope of ever naming the Bard parents."
+   ]
+  },
+  {
+   "id": "victor-v",
+   "name": "Victor Volotsenko",
+   "branch": "KRIVOSHEYEV",
+   "spouses": [
+    "tsilya"
+   ],
+   "facts": [
+    "Tsilya's husband. The surname the American cousins carry comes from him."
+   ]
+  },
+  {
+   "id": "pavel-v",
+   "name": "Pavel Volotsenko",
+   "branch": "KRIVOSHEYEV",
+   "living": true,
+   "father": "victor-v",
+   "mother": "tsilya",
+   "relatives": [
+    "anthony-v"
+   ],
+   "facts": [
+    "Aleksandr's first cousin."
+   ]
+  },
+  {
+   "id": "eva-v",
+   "name": "Eva Volotsenko",
+   "branch": "KRIVOSHEYEV",
+   "living": true,
+   "father": "victor-v",
+   "mother": "tsilya",
+   "facts": [
+    "Aleksandr's first cousin."
+   ]
+  },
+  {
+   "id": "anthony-v",
+   "name": "Anthony Volotsenko",
+   "branch": "KRIVOSHEYEV",
+   "living": true,
+   "relatives": [
+    "pavel-v"
+   ],
+   "facts": [
+    "A cousin of Maximilian's, in the United States.",
+    "Descended from Pavel. Exactly how is not worked out yet."
+   ]
+  },
+  {
+   "id": "yakov",
+   "name": "Yakov Ilyich Vinograd",
+   "branch": "VINOGRADOV",
+   "father": "ilya-v",
+   "mother": "anna-v",
+   "spouses": [
+    "leya-k"
+   ],
+   "facts": [
+    "Alla's father.",
+    "Family story: taken prisoner of war, escaped to America with an American, had a family there, then came back to Odessa.",
+    "Nothing of that has been found in any record, which is why it is still only a story."
+   ]
+  },
+  {
+   "id": "leya-k",
+   "name": "Leya (Liza) Abramovna Kalinskaya",
+   "branch": "VINOGRADOV",
+   "father": "abram-kal",
+   "mother": "vera-k",
+   "spouses": [
+    "yakov"
+   ],
+   "facts": [
+    "Alla's mother. Liza at home, Leya on paper.",
+    "One of the older children of eleven."
+   ]
+  },
+  {
+   "id": "ilya-v",
+   "name": "Ilya Vinograd",
+   "branch": "VINOGRADOV",
+   "spouses": [
+    "anna-v"
+   ],
+   "facts": [
+    "Known from his son's patronymic, Ilyich.",
+    "Died young, or in the First World War."
+   ]
+  },
+  {
+   "id": "anna-v",
+   "name": "Anna Vinograd",
+   "branch": "VINOGRADOV",
+   "spouses": [
+    "ilya-v"
+   ],
+   "facts": [
+    "Named by her granddaughter. Her maiden name is not known."
+   ]
+  },
+  {
+   "id": "yefim-v",
+   "name": "Yefim Vinogradov",
+   "branch": "VINOGRADOV",
+   "father": "ilya-v",
+   "mother": "anna-v",
+   "years": "b. 1917",
+   "facts": [
+    "Yakov's brother. The family thinks he ended up in Dushanbe."
+   ]
+  },
+  {
+   "id": "rosalia-v",
+   "name": "Rosalia Vinogradova",
+   "branch": "VINOGRADOV",
+   "father": "ilya-v",
+   "mother": "anna-v",
+   "facts": [
+    "Yakov's sister. She married a Geller and had three children: Sofia, Lubov and a son."
+   ]
+  },
+  {
+   "id": "gerta",
+   "name": "Gerta Vinogradova",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "father": "yakov",
+   "mother": "leya-k",
+   "facts": [
+    "Alla's sister."
+   ]
+  },
+  {
+   "id": "abram-kal",
+   "name": "Abram Kalinsky",
+   "branch": "VINOGRADOV",
+   "spouses": [
+    "vera-k"
+   ],
+   "place": "Odessa",
+   "facts": [
+    "He and Vera had eleven children. About four died as babies during the war.",
+    "Died in Odessa."
+   ]
+  },
+  {
+   "id": "vera-k",
+   "name": "Vera Kalinskaya",
+   "branch": "VINOGRADOV",
+   "spouses": [
+    "abram-kal"
+   ],
+   "place": "Odessa",
+   "facts": [
+    "Alla remembers her being in the evacuation.",
+    "Died in Odessa."
+   ]
+  },
+  {
+   "id": "faina-kal",
+   "name": "Faina Kalinskaya",
+   "branch": "VINOGRADOV",
+   "father": "abram-kal",
+   "mother": "vera-k",
+   "facts": [
+    "One of the eleven."
+   ]
+  },
+  {
+   "id": "klara-kal",
+   "name": "Clara Kalinskaya",
+   "branch": "VINOGRADOV",
+   "father": "abram-kal",
+   "mother": "vera-k",
+   "facts": [
+    "One of the eleven."
+   ]
+  },
+  {
+   "id": "zhenya-kal",
+   "name": "Zhenya Kalinskaya",
+   "branch": "VINOGRADOV",
+   "father": "abram-kal",
+   "mother": "vera-k",
+   "facts": [
+    "One of the eleven."
+   ]
+  },
+  {
+   "id": "iosif-kal",
+   "name": "Joseph Kalinsky",
+   "branch": "VINOGRADOV",
+   "father": "abram-kal",
+   "mother": "vera-k",
+   "facts": [
+    "One of the eleven."
+   ]
+  }
+ ]
+}
