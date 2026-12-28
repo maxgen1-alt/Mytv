@@ -144,7 +144,9 @@
     "Angelica's father.",
     "From Evpatoria, in Crimea.",
     "He has a sister, Lora."
-   ]
+   ],
+   "father": "yakov-r",
+   "mother": "yana-r"
   },
   {
    "id": "lora-r",
@@ -189,14 +191,15 @@
   },
   {
    "id": "rusovskiy",
-   "name": "Rusovskiy",
+   "name": "Danil Rusovskiy",
    "branch": "ROZENFELD",
    "living": true,
    "spouses": [
     "yelena-rus"
    ],
    "facts": [
-    "Yelena's husband. His first name is not recorded yet."
+    "Zhanna's father.",
+    "Married Yelena Rusovskaya."
    ]
   },
   {
@@ -922,6 +925,36 @@
    "mother": "vera-k",
    "facts": [
     "One of the eleven."
+   ]
+  },
+  {
+   "id": "yakov-r",
+   "name": "Yakov Rozenfeld",
+   "branch": "ROZENFELD",
+   "living": true,
+   "spouses": [
+    "yana-r"
+   ],
+   "place": "Evpatoria, Crimea",
+   "facts": [
+    "Ilya's father.",
+    "Angelica's grandfather.",
+    "No Rozenfeld appears on Yad Vashem's roll of the 524 recorded dead of Evpatoria, so the family most likely came to the town later."
+   ]
+  },
+  {
+   "id": "yana-r",
+   "name": "Yana Rozenfeld",
+   "branch": "ROZENFELD",
+   "living": true,
+   "spouses": [
+    "yakov-r"
+   ],
+   "place": "Evpatoria, Crimea",
+   "facts": [
+    "Ilya's mother.",
+    "Angelica's grandmother.",
+    "Rozenfeld is her married name; her maiden name is not known yet."
    ]
   }
  ]
