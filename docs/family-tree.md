@@ -1,3 +1,17 @@
+# The family tree on the TV
+
+The screen draws everyone at once: a row per generation, oldest at the top,
+couples side by side, children under their parents. The remote walks from
+person to person. Select zooms into whoever you are on, with their parents,
+brothers, sisters and children lit up and the rest faded back, and opens
+their card. Back zooms out to the whole tree again.
+
+The order within each row is worked out in `Layout.kt`, not written down
+anywhere: rows are sorted by the average position of the family above and
+below until the lines stop crossing, then each couple is nudged towards its
+own children as far as its neighbours allow. Add a person and the tree
+rearranges itself around them.
+
 # Adding someone to the family tree
 
 The tree the TVs show is one file: `app/src/main/assets/family.json`.
@@ -57,7 +71,9 @@ Only `id`, `name` and `branch` are needed. The rest can be left out.
   stranded where the remote cannot get to them;
 - nobody is their own ancestor;
 - living people have no dates;
-- a named photograph exists in the app.
+- a named photograph exists in the app;
+- everyone gets a place on screen, nobody overlaps anybody, and nobody is
+  left floating with no line joining them to the family.
 
 ## Living people
 

@@ -101,16 +101,24 @@ class Tree(val people: List<Person>) {
                 partners(person).forEach { if (it.id !in keys) put(it.id, depth) }
                 siblings(person).forEach { if (it.id !in keys) put(it.id, depth) }
             }
-            val up = level.flatMap(::parents).filter { it.id !in keys }
+            // Partners count too, or a husband's parents would never be reached.
+            val wide = (level + level.flatMap(::partners)).distinctBy { it.id }
+            val up = wide.flatMap(::parents).filter { it.id !in keys }
             depth++
             up.forEach { put(it.id, depth) }
             level = up
         }
-        repeat(6) {
+        repeat(12) {
             people.forEach { person ->
                 if (person.id !in keys) {
                     val parent = listOfNotNull(person.father, person.mother).firstNotNullOfOrNull { get(it) }
                     if (parent != null) put(person.id, parent - 1)
+                }
+            }
+            people.forEach { person ->
+                if (person.id !in keys) {
+                    val child = children(person).firstNotNullOfOrNull { get(it.id) }
+                    if (child != null) put(person.id, child + 1)
                 }
             }
             people.forEach { person ->
