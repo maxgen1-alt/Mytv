@@ -188,7 +188,7 @@
    "facts": [
     "Zhanna's mother.",
     "Lives with Zhanna and Ilya in New York.",
-    "Her brother was Vladik, so she was most likely born a Blustein, not a Rusovskaya."
+    "Her brother was Vladimir Blustin, so she was most likely born a Blustin rather than a Rusovskaya. Nobody has actually said so yet."
    ],
    "siblingsNamed": [
     "vladik-b"
@@ -977,7 +977,7 @@
   },
   {
    "id": "vladik-b",
-   "name": "Vladik Blustein",
+   "name": "Vladimir (Vladik) Blustin",
    "branch": "ROZENFELD",
    "living": true,
    "spouses": [
@@ -987,8 +987,8 @@
     "yelena-rus"
    ],
    "facts": [
-    "Yelena's brother.",
-    "Two Blyushteins were murdered in Evpatoria in 1942, David and Rakhilya, both born in Lublin. Nothing ties them to this family yet beyond the name and the town."
+    "Yelena's brother. Vladik is the short form of Vladimir.",
+    "Two Blyushteins were murdered in Evpatoria in 1942, David and Rakhilya, both born in Lublin. The spelling is not his, though, and nothing ties them to this family yet."
    ]
   },
   {
@@ -1005,7 +1005,7 @@
   },
   {
    "id": "marat-b",
-   "name": "Marat Blustein",
+   "name": "Marat Blustin",
    "branch": "ROZENFELD",
    "living": true,
    "father": "vladik-b",
