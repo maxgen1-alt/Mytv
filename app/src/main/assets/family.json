@@ -186,21 +186,27 @@
     "rusovskiy"
    ],
    "facts": [
-    "Zhanna's mother."
+    "Zhanna's mother.",
+    "Lives with Zhanna and Ilya in New York.",
+    "Her brother was Vladik, so she was most likely born a Blustein, not a Rusovskaya."
+   ],
+   "siblingsNamed": [
+    "vladik-b"
    ]
   },
   {
    "id": "rusovskiy",
    "name": "Danil Rusovskiy",
    "branch": "ROZENFELD",
-   "living": true,
    "spouses": [
     "yelena-rus"
    ],
    "facts": [
     "Zhanna's father.",
-    "Married Yelena Rusovskaya."
-   ]
+    "Married to Yelena Rusovskaya.",
+    "He died in New York."
+   ],
+   "place": "New York"
   },
   {
    "id": "vyacheslav",
@@ -931,7 +937,6 @@
    "id": "yakov-r",
    "name": "Yakov Rozenfeld",
    "branch": "ROZENFELD",
-   "living": true,
    "spouses": [
     "yana-r"
    ],
@@ -939,22 +944,86 @@
    "facts": [
     "Ilya's father.",
     "Angelica's grandfather.",
-    "No Rozenfeld appears on Yad Vashem's roll of the 524 recorded dead of Evpatoria, so the family most likely came to the town later."
+    "No Rozenfeld appears among the 524 people Yad Vashem records as dying in Evpatoria, so the family most likely came to the town later."
    ]
   },
   {
    "id": "yana-r",
    "name": "Yana Rozenfeld",
    "branch": "ROZENFELD",
-   "living": true,
    "spouses": [
     "yakov-r"
    ],
-   "place": "Evpatoria, Crimea",
+   "place": "Brooklyn, New York",
    "facts": [
     "Ilya's mother.",
     "Angelica's grandmother.",
-    "Rozenfeld is her married name; her maiden name is not known yet."
+    "She reached 100, or 101, and the United States government sent her a letter to mark it.",
+    "Rozenfeld is her married name. Her maiden name is still unknown, so her own line stops at her.",
+    "She died in Brooklyn. The year is either 2024 or 2025; the family was not sure which."
+   ],
+   "years": "about 1924 - 2024"
+  },
+  {
+   "id": "garry-rus",
+   "name": "Garry Rusovskiy",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "rusovskiy",
+   "mother": "yelena-rus",
+   "facts": [
+    "Zhanna's brother."
+   ]
+  },
+  {
+   "id": "vladik-b",
+   "name": "Vladik Blustein",
+   "branch": "ROZENFELD",
+   "living": true,
+   "spouses": [
+    "bella-roz"
+   ],
+   "siblingsNamed": [
+    "yelena-rus"
+   ],
+   "facts": [
+    "Yelena's brother.",
+    "Two Blyushteins were murdered in Evpatoria in 1942, David and Rakhilya, both born in Lublin. Nothing ties them to this family yet beyond the name and the town."
+   ]
+  },
+  {
+   "id": "bella-roz",
+   "name": "Bella Rozenblum",
+   "branch": "ROZENFELD",
+   "living": true,
+   "spouses": [
+    "vladik-b"
+   ],
+   "facts": [
+    "Vladik's wife."
+   ]
+  },
+  {
+   "id": "marat-b",
+   "name": "Marat Blustein",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "vladik-b",
+   "mother": "bella-roz",
+   "facts": [
+    "Vladik and Bella's son."
+   ]
+  },
+  {
+   "id": "ira-roz",
+   "name": "Ira Rozenblum",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "vladik-b",
+   "mother": "bella-roz",
+   "facts": [
+    "Vladik and Bella's daughter.",
+    "She carries her mother's surname rather than her father's."
    ]
   }
  ]
