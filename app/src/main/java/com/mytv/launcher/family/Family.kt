@@ -95,8 +95,17 @@ object Family {
         Person("lennox-r", "Lennox Rozenfeld", Branch.ROZENFELD, living = true, father = "bratislav-r", mother = "amanda-p"),
         Person(
             "ilya-r", "Ilya Rozenfeld", Branch.ROZENFELD, living = true,
-            spouses = listOf("zhanna-r"), place = "Evpatoria, Crimea",
-            facts = listOf("Angelica's father.", "From Evpatoria, in Crimea."),
+            spouses = listOf("zhanna-r"), siblingsNamed = listOf("lora-r"),
+            place = "Evpatoria, Crimea",
+            facts = listOf("Angelica's father.", "From Evpatoria, in Crimea.", "He has a sister, Lora."),
+        ),
+        Person(
+            "lora-r", "Lora Rozenfeld", Branch.ROZENFELD, living = true,
+            siblingsNamed = listOf("ilya-r"),
+            facts = listOf(
+                "Ilya's sister, so Angelica's aunt.",
+                "Rozenfeld is her maiden name. Whether she married into another is not recorded here.",
+            ),
         ),
         Person(
             "zhanna-r", "Zhanna Rozenfeld", Branch.ROZENFELD, living = true,
