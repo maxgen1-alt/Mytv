@@ -107,6 +107,7 @@ fun HomeScreen(
     football: com.mytv.launcher.fantasy.FootballMatchup?,
     onFootball: () -> Unit,
     onAng: () -> Unit,
+    onFamily: () -> Unit = {},
     onWatchItem: (WatchItem) -> Unit,
     onAllowWatchNext: () -> Unit,
     onTurnOnTracking: () -> Unit,
@@ -219,11 +220,25 @@ fun HomeScreen(
                         item(key = "__nba") { NbaTile(nba, onNba) }
                         item(key = "__fantasy") { FantasyTile(fantasy, onFantasy) }
                         item(key = "__football") { FootballTile(football, onFootball) }
-                        if (!guest) {
-                            item(key = "__quiz") { QuizTile(onQuiz) }
-                            item(key = "__ang") { AngTile(onAng) }
-                            item(key = "__watchlist") { WatchlistTile(onWatchlist) }
-                        }
+                    }
+                    Spacer(Modifier.height(18.dp))
+                }
+            }
+
+            // Row 3: the things that are ours, not the apps' or the leagues'.
+            if (!guest) item(key = "mine", contentType = "mine") {
+                Column(backToTop) {
+                    if (nothing) SectionTitle("03 \u2014 Mine", Modifier.padding(start = 48.dp))
+                    LazyRow(
+                        contentPadding = RowPadding,
+                        horizontalArrangement = Arrangement.spacedBy(18.dp),
+                        modifier = Modifier.height(TileHeight + 24.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        item(key = "__quiz") { QuizTile(onQuiz) }
+                        item(key = "__watchlist") { WatchlistTile(onWatchlist) }
+                        item(key = "__ang") { AngTile(onAng) }
+                        item(key = "__family") { FamilyTile(onFamily) }
                     }
                     Spacer(Modifier.height(18.dp))
                 }
@@ -854,6 +869,23 @@ private fun QuizTile(onClick: () -> Unit) {
             } else {
                 Text("🍿", fontSize = 28.sp)
                 Text("What to watch?", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Palette.Ink)
+            }
+        }
+    }
+}
+
+/** The family tree: everyone we have found, from Maximilian back to Odessa. */
+@Composable
+private fun FamilyTile(onClick: () -> Unit) {
+    FocusCard(onClick = onClick, modifier = Modifier.size(TileWidth, TileHeight)) {
+        Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+            val nothing = LocalNothing.current
+            if (nothing) {
+                Text("\u2638", fontSize = 26.sp, color = Color.White)
+                Text("FAMILY TREE", fontSize = 13.sp, fontFamily = NothingLook.Mono, letterSpacing = 1.sp, color = Palette.Ink)
+            } else {
+                Text("\uD83C\uDF33", fontSize = 26.sp)
+                Text("Family Tree", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Palette.Ink)
             }
         }
     }

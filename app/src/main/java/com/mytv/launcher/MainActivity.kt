@@ -121,6 +121,7 @@ class MainActivity : ComponentActivity() {
                             onRateTitle = vm::myRate,
                             onQuiz = { vm.openQuiz(hers = false) },
                             onWatchlist = { vm.navigate(Screen.Watchlist) },
+                            onFamily = { vm.navigate(Screen.Family) },
                             onUpdate = vm::installUpdate,
                             onApp = vm::launchApp,
                             onMoveApp = vm::moveApp,
@@ -194,6 +195,7 @@ class MainActivity : ComponentActivity() {
                             onQuiz = { vm.openQuiz(hers = true) },
                         )
                     }
+                    Screen.Family -> com.mytv.launcher.ui.FamilyScreen()
                     Screen.AngList -> {
                         val ang by vm.ang.collectAsStateWithLifecycle()
                         AngListScreen(ang, onOpen = vm::openAngShow, onRate = vm::angRate)

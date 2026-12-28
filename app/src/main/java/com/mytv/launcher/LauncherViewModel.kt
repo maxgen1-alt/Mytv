@@ -71,6 +71,8 @@ sealed interface Screen {
     data object AngList : Screen
     /** MyTV settings: home screen + undo, screensaver, alerts, updates, Send to TV. */
     data object SystemSetup : Screen
+    /** The family tree: one person at a time, with the generations above and below. */
+    data object Family : Screen
 }
 
 data class AngState(
