@@ -24,6 +24,10 @@
   #stage.dragging{cursor:grabbing}
   svg{width:100%;height:100%;display:block}
   .node{cursor:pointer}
+  .node .face{opacity:.92;transition:opacity .25s ease}
+  .node.kin .face{opacity:1}
+  #c-face{display:none;width:96px;height:96px;border-radius:50%;object-fit:cover;
+    border:2px solid #ffffff22;margin:0 0 12px;background:#1a1d24}
   .node circle{transition:stroke-width .18s ease,opacity .25s ease}
   .node text{font-size:11px;text-anchor:middle;fill:#cfd2da;
     paint-order:stroke;stroke:rgba(8,9,12,.85);stroke-width:3px;pointer-events:none}
@@ -107,6 +111,7 @@
     #who.on + #tabs{transform:none}
     #who .list{padding-bottom:64px}
     #card.on ~ #tabs{display:none}
+    #c-face{width:74px;height:74px}
     .keys{display:none}
   }
 </style>
@@ -142,6 +147,7 @@
 
 <div id="card">
   <button id="shut" aria-label="Close">&times;</button>
+  <img id="c-face" alt="">
   <h2 id="c-name"></h2>
   <div class="sub" id="c-sub"></div>
   <span class="tag" id="c-tag"></span>
@@ -226,10 +232,23 @@ function draw(){
   });
   world.appendChild(edges);
 
+  const defs = mk('defs', {});
+  world.appendChild(defs);
   const nodes = mk('g', {id:'nodes'});
   data.people.forEach(p => {
     const g = mk('g', {class:'node', 'data-id':p.id, transform:`translate(${cx(p)},${cy(p)})`});
-    g.appendChild(mk('circle', {r:R, fill:hue(p.branch), 'fill-opacity':.22,
+    g.appendChild(mk('circle', {r:R, fill:hue(p.branch), 'fill-opacity':.22}));
+    if (p.photo){
+      const cid = 'clip-' + p.id.replace(/[^a-z0-9]/gi, '');
+      const cp = mk('clipPath', {id:cid});
+      cp.appendChild(mk('circle', {r:R}));
+      defs.appendChild(cp);
+      const im = mk('image', {href:`faces/${p.photo}.webp`, x:-R, y:-R,
+        width:R * 2, height:R * 2, 'clip-path':`url(#${cid})`,
+        preserveAspectRatio:'xMidYMid slice', class:'face'});
+      g.appendChild(im);
+    }
+    g.appendChild(mk('circle', {r:R, fill:'none',
       stroke:hue(p.branch), 'stroke-opacity':.55, 'stroke-width':2}));
     const t = mk('text', {y:R + 14});
     t.textContent = first(p.name);
@@ -284,6 +303,12 @@ function clear(){
 
 function show(p){
   const card = document.getElementById('card');
+  const face = document.getElementById('c-face');
+  if (p.photo){
+    face.src = `faces/${p.photo}.webp`;
+    face.style.display = 'block';
+    face.style.borderColor = hue(p.branch) + '88';
+  } else { face.style.display = 'none'; face.removeAttribute('src'); }
   document.getElementById('c-name').textContent = p.name;
   const bits = [p.years, p.place].filter(Boolean).join('  ·  ');
   const sub = document.getElementById('c-sub');

@@ -238,6 +238,12 @@ def main():
             continue
         living = bool(p.get("living"))
         facts = list(p.get("facts") or [])
+        # A face names a person far better than a date does, so photographs of
+        # living people stay off the shared page along with their years.
+        photo = p.get("photo") or ""
+        if living and photo:
+            held_back.append(f"{p['name']}: photograph")
+            photo = ""
         years = p.get("years", "")
         if living:
             if years:
@@ -255,6 +261,7 @@ def main():
             "living": living,
             "years": years,
             "place": p.get("place", ""),
+            "photo": photo,
             "facts": facts,
             "father": p.get("father"),
             "mother": p.get("mother"),
