@@ -1412,6 +1412,37 @@
    "facts": [
     "Yelena's half-sister. They share their mother and not their father.",
     "Her father was their mother's first husband, so she is the eldest of the three."
+   ],
+   "spouses": [
+    "zyuna-pog"
+   ]
+  },
+  {
+   "id": "zyuna-pog",
+   "name": "Zyuna Pogrebinskiy",
+   "branch": "ROZENFELD",
+   "living": true,
+   "spouses": [
+    "alla-dun"
+   ],
+   "facts": [
+    "Married to Alla.",
+    "Misha and Yana's father."
+   ]
+  },
+  {
+   "id": "yana-pog",
+   "name": "Yana Pogrebinskaya",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "zyuna-pog",
+   "mother": "alla-dun",
+   "siblingsNamed": [
+    "misha-pog"
+   ],
+   "facts": [
+    "Alla and Zyuna's daughter.",
+    "Misha's sister."
    ]
   },
   {
@@ -1421,7 +1452,12 @@
    "living": true,
    "mother": "alla-dun",
    "facts": [
-    "Alla's son."
+    "Alla and Zyuna's son.",
+    "Yana's brother."
+   ],
+   "father": "zyuna-pog",
+   "siblingsNamed": [
+    "yana-pog"
    ]
   },
   {
