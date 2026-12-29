@@ -417,9 +417,11 @@
    "place": "Odessa",
    "facts": [
     "His Jewish name is Aron, and that is the name on his 1942 evacuation card.",
-    "Evacuated as a small boy to the Marksshtadt district on the Volga, with his brother and his grandmother.",
     "He carries his mother's surname, not his father's: she was born a Krivosheyeva.",
     "His older brother Abram was born in 1933, up in Polotsk."
+   ],
+   "siblingsNamed": [
+    "abram-k-br"
    ]
   },
   {
@@ -719,8 +721,9 @@
    "years": "b. 1893",
    "place": "Pskov",
    "facts": [
-    "On the 1942 evacuation list with her two grandsons, her father written as Bert, a clerk's spelling of Berko.",
-    "The family came from Polotsk, which Aleksandr confirmed himself."
+    "Evgeniya's mother, and Aleksandr's grandmother. This is why the boys carry Krivosheyev and not their father's name.",
+    "Born in Pskov in 1893, a housewife, living in Odessa before the war.",
+    "In 1942 she is registered at Marksshtadt on the Volga with Abram and Aron. The clerk wrote her down as the boys' mother, which she was not. She was the adult who had them."
    ]
   },
   {
@@ -1226,6 +1229,20 @@
    "mother": "alla-dun",
    "facts": [
     "Alla's son."
+   ]
+  },
+  {
+   "id": "abram-k-br",
+   "name": "Abram Grigoryevich Krivosheyev",
+   "branch": "KRIVOSHEYEV",
+   "living": true,
+   "father": "grigory",
+   "mother": "evgeniya",
+   "siblingsNamed": [
+    "aleksandr"
+   ],
+   "facts": [
+    "Aleksandr's older brother."
    ]
   }
  ]
