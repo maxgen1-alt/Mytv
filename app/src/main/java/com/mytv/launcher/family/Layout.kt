@@ -47,6 +47,79 @@ class Layout(private val tree: Tree) {
     val columns: Float
     val rowCount: Int
 
+    /**
+     * Which of the family's main lines a person belongs to, and how far down it
+     * they sit.
+     *
+     * The first step out of the root couple names the line: everyone reached
+     * through Valentina is a Krivosheyev, everyone through Zhanna a Rusovskiy.
+     * Within a line, the step count is how many hops of blood or marriage
+     * separate someone from Maximilian and Angelica.
+     *
+     * Counting crossings cannot see any of this, which is how a cousin seven
+     * steps away ends up at Maximilian's elbow while a first cousin sits at
+     * the far end of the same line.
+     */
+    private val walk: Pair<Map<String, String?>, Map<String, Int>> by lazy {
+        val whose = HashMap<String, String?>()
+        val steps = HashMap<String, Int>()
+        var frontier = units[rootUnit].members.toList()
+        frontier.forEach { steps[it] = 0 }
+        var step = 0
+        while (frontier.isNotEmpty()) {
+            step++
+            val next = ArrayList<String>()
+            frontier.forEach { id ->
+                val p = tree[id] ?: return@forEach
+                (tree.parents(p) + tree.children(p) +
+                    tree.partners(p) + tree.siblings(p)).forEach { q ->
+                    if (q.id !in steps) {
+                        steps[q.id] = step
+                        whose[q.id] = if (step == 1) q.id else whose[id]
+                        next += q.id
+                    }
+                }
+            }
+            frontier = next
+        }
+        whose to steps
+    }
+
+    /** A unit takes the line and depth of whichever member is closest, so a
+     *  spouse married in is placed by the relative they came with. */
+    private val unitLine: Map<Int, String?> by lazy {
+        units.indices.associateWith { u ->
+            walk.first[units[u].members.minByOrNull { walk.second[it] ?: FAR } ?: ""]
+        }
+    }
+    private val unitSteps: Map<Int, Int> by lazy {
+        units.indices.associateWith { u ->
+            units[u].members.mapNotNull { walk.second[it] }.minOrNull() ?: FAR
+        }
+    }
+
+    /** Lines ranked by how close they come to the couple: nearest against the
+     *  middle, most distant out at the edge. Ties break on the name so the
+     *  drawing is the same from one build to the next. */
+    private val lineRank: Map<String?, Pair<Int, String>> by lazy {
+        val out = HashMap<String?, Pair<Int, String>>()
+        unitLine.values.filterNotNull().distinct().forEach { ln ->
+            out[ln] = (units.indices.filter { unitLine[it] == ln }
+                .minOf { unitSteps.getValue(it) }) to ln
+        }
+        out[null] = -1 to ""
+        out
+    }
+
+    private fun lineOrder(u: Int) = lineRank.getValue(unitLine[u])
+
+    /** Which family line a person belongs to, for tests and for callers that
+     *  want to colour or group by it. */
+    fun lineOfPerson(id: String): String? = unitOf[id]?.let { unitLine[it] }
+
+    /** How many steps of blood or marriage separate a person from the couple. */
+    fun stepsOfPerson(id: String): Int = walk.second[id] ?: FAR
+
     init {
         // Couples become one block; everyone else stands alone.
         val made = ArrayList<Unit>()
@@ -83,6 +156,20 @@ class Layout(private val tree: Tree) {
         val order = rows.keys.toList()                       // oldest first
         order.forEach(::pack)
 
+        // Seed every row with the lines in order and, inside each line, the
+        // closest relatives first. This matters more than it looks: the passes
+        // below only improve locally and are never allowed to move anyone out
+        // of their own line, so this is the structure they work within rather
+        // than something they can quietly undo.
+        rows.values.forEach { line ->
+            val seeded = line.sortedWith(compareBy(
+                { lineOrder(it).first }, { lineOrder(it).second },
+                { unitSteps.getValue(it) }, { it }))
+            line.clear()
+            line += seeded
+        }
+        order.forEach { pack(it) }
+
         var bestCost = cost(order)
         var best = snapshot()
         repeat(ORDERING_PASSES) { pass ->
@@ -94,7 +181,14 @@ class Layout(private val tree: Tree) {
                     anchor(unit, downwards, useMedian) ?: anchor(unit, !downwards, useMedian)
                         ?: middle(unit)
                 }
-                val by = compareBy<Int>({ key.getValue(it) }, { it })
+                // The line comes first and the key only orders within it.
+                // Sorting whole rows by where the parents sit reads well row
+                // by row and yet shuffles the lines into a different order in
+                // every row, so a reader following one family down the page
+                // keeps losing it.
+                val by = compareBy<Int>(
+                    { lineOrder(it).first }, { lineOrder(it).second },
+                    { unitSteps.getValue(it) }, { key.getValue(it) }, { it })
                 val left = line.filter { sideOf(it) < 0 }.sortedWith(by)
                 val right = line.filter { sideOf(it) > 0 }.sortedWith(by)
                 val hasRoot = rootUnit in line
@@ -126,6 +220,11 @@ class Layout(private val tree: Tree) {
                         for (j in line.indices) {
                             if (j == i || line[j] == rootUnit) continue
                             if (sideOf(line[j]) != sideOf(unit)) continue
+                            // Only inside its own family line: letting a unit
+                            // land anywhere is what lets lines interleave, and
+                            // an interleaved tree cannot be followed however
+                            // few lines it crosses.
+                            if (unitLine[line[j]] != unitLine[unit]) continue
                             val trial = ArrayList(before)
                             trial.removeAt(i)
                             trial.add(j, unit)
@@ -252,10 +351,41 @@ class Layout(private val tree: Tree) {
         return out
     }
 
+    /**
+     * How wrongly each family line is ordered along itself.
+     *
+     * Only units of the same line are ever compared, which is what makes this
+     * cheap to satisfy: comparing everyone with everyone pits closeness against
+     * the crossing count for every column and loses, while asking only that one
+     * line runs in order from the middle outwards is nearly free, because the
+     * crossing count mostly does not care which way round a line's own members
+     * sit. Each pair counts by how big the mistake is, so a cousin seven steps
+     * out standing inside a first cousin weighs more than two distant ones in
+     * the wrong order.
+     */
+    private fun lineDisorder(): Float {
+        val here = x[rootUnit]?.let { middle(rootUnit) } ?: return 0f
+        var bad = 0
+        rows.values.forEach { line ->
+            line.filter { it != rootUnit && x.containsKey(it) && unitLine[it] != null }
+                .groupBy { unitLine[it] }
+                .values.forEach { members ->
+                    val pts = members
+                        .map { Math.abs(middle(it) - here) to unitSteps.getValue(it) }
+                        .sortedBy { it.first }
+                    for (a in pts.indices) for (b in a + 1 until pts.size) {
+                        if (pts[a].second > pts[b].second) bad += pts[a].second - pts[b].second
+                    }
+                }
+        }
+        return bad.toFloat()
+    }
+
     private fun cost(order: List<Int>): Float {
         var crossings = 0
         for (i in 0 until order.size - 1) crossings += crossingsBetween(order[i], order[i + 1])
-        return crossings + SIBLING_WEIGHT * siblingSpread() + REACH_WEIGHT * parentReach()
+        return crossings + SIBLING_WEIGHT * siblingSpread() +
+            REACH_WEIGHT * parentReach() + LINE_WEIGHT * lineDisorder()
     }
 
     /** Where a unit wants to sit: the middle, or the midpoint, of its relatives. */
@@ -335,6 +465,10 @@ class Layout(private val tree: Tree) {
         const val GAP = 0.5f
         const val ORDERING_PASSES = 30
         const val SWAP_PASSES = 12
+        const val LINE_WEIGHT = 1.0f
+
+        /** Nobody is this many steps away; it marks "no path at all". */
+        const val FAR = 99
         const val SIBLING_WEIGHT = 0.8f
         const val REACH_WEIGHT = 0.8f
         const val REACH_FREE = 3f

@@ -103,6 +103,53 @@ class LayoutTest {
      * columns across the picture. These numbers are the floor, so that a
      * change to the layout cannot quietly put the weaving back.
      */
+    /**
+     * Each family line stays in one piece on every row.
+     *
+     * This is the whole point of ordering by line: a reader following the
+     * Rusovskiys down the page should not find them split into three clumps
+     * with the Krivosheyevs wedged between. A row holding n lines should
+     * change line exactly n - 1 times.
+     */
+    @Test fun eachFamilyLineStaysInOnePiece() {
+        layout.spots.values.map { it.row }.distinct().forEach { row ->
+            val across = tree.people
+                .mapNotNull { p -> layout.spots[p.id]?.let { if (it.row == row) p to it else null } }
+                .sortedBy { it.second.x }
+                .map { layout.lineOfPerson(it.first.id) }
+                .filterNotNull()
+            val switches = (1 until across.size).count { across[it] != across[it - 1] }
+            val lines = across.distinct().size
+            assertTrue("row $row: $lines lines but $switches switches",
+                switches <= maxOf(lines - 1, 0))
+        }
+    }
+
+    /**
+     * Nobody distant stands at the couple's elbow.
+     *
+     * This is the complaint the line ordering answers, stated as the thing it
+     * actually promises. An earlier version of this test asked for every
+     * family line to run in depth order along its whole length, and that is
+     * not true and should not be: a parent is one step away and has to sit
+     * directly above their child, so in the parents' row they are nearer the
+     * middle than cousins who are further out by every measure. Comparing the
+     * two says nothing. Who stands beside Maximilian and Angelica says a lot.
+     */
+    @Test fun nobodyDistantStandsAtTheElbow() {
+        val root = layout.spots[Family.ROOT] ?: return
+        val beside = tree.people
+            .mapNotNull { p -> layout.spots[p.id]?.let { Triple(p.id, it, it.row) } }
+            .filter { it.third == root.row && it.first != Family.ROOT }
+            .sortedBy { kotlin.math.abs(it.second.x - root.x) }
+            .take(4)
+        beside.forEach { (id, _, _) ->
+            val steps = layout.stepsOfPerson(id)
+            assertTrue("$id is $steps steps away yet stands beside the couple",
+                steps <= 4)
+        }
+    }
+
     @Test fun theLinesDoNotWeave() {
         val rows = layout.spots.values.groupBy { it.row }
         var crossings = 0
@@ -122,22 +169,27 @@ class LayoutTest {
         // The tree keeps growing, so a fixed count would fail on every new
         // relative rather than on a real regression. Judge the weave per edge.
         //
-        // The two bars below pull against each other: squeezing children
-        // closer to their parents buys shorter lines at the price of more
-        // crossings. A line sweeping sixteen columns cannot be followed at
-        // all, while two lines crossing near each other read fine, so the
-        // long-line bar is the tight one and this is the loose one.
+        // These bars were raised when the layout was made to keep each family
+        // line unbroken, and that was a deliberate trade, not a slipped
+        // standard. Forbidding lines to interleave takes away the optimiser's
+        // main lever, so it crosses more lines; what it buys is a tree that
+        // can be followed, plus a much shorter worst sweep, which is why the
+        // bar on that is tightened below from 15 columns to 10, and the count
+        // of merely-long lines goes back to where it was before this change.
+        // Crossings near
+        // each other read fine. A line hauled across half the page does not,
+        // and nor does a family line scattered into four pieces.
         val edges = layout.lines.count { it.kind == Layout.Line.Kind.PARENT }
         assertTrue("$crossings crossings over $edges edges",
-            crossings <= edges * 0.7f)
+            crossings <= edges * 0.8f)
 
         val spans = layout.lines.filter { it.kind == Layout.Line.Kind.PARENT }.mapNotNull { l ->
             val a = layout.spots[l.from]; val b = layout.spots[l.to]
             if (a != null && b != null) kotlin.math.abs(a.x - b.x) else null
         }
-        assertTrue("longest sweep ${spans.max()}", spans.max() < 15f)
+        assertTrue("longest sweep ${spans.max()}", spans.max() < 10f)
         assertTrue("${spans.count { it > 5f }} long lines over $edges edges",
-            spans.count { it > 5f } <= edges * 0.10f)
+            spans.count { it > 5f } <= edges * 0.13f)
     }
 
     /** Brothers and sisters belong next to each other, not at opposite ends. */

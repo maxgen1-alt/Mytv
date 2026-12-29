@@ -34,6 +34,7 @@ ORDERING_PASSES = 30
 SWAP_PASSES = 12
 SIBLING_WEIGHT = 0.8
 REACH_WEIGHT = 0.8
+LINE_WEIGHT = 1.0
 REACH_FREE = 3.0
 NUDGE_PASSES = 40
 
@@ -190,6 +191,39 @@ def main():
         return 1 if sum(side[m] for m in units[u]) > 0 else -1
 
     rows = {}
+    # Which of the family's main lines a person belongs to, and how far down it
+    # they sit. The first step out of the root couple names the line: everyone
+    # reached through Valentina is a Krivosheyev, everyone through Zhanna a
+    # Rusovskiy, and so on. Within a line, the step count is how many hops of
+    # blood or marriage separate them from Maximilian and Angelica.
+    #
+    # Crossing counts alone cannot see any of this, which is how a cousin seven
+    # steps away ends up standing at Maximilian's elbow while a first cousin
+    # sits at the far end of the same line.
+    line_of, steps_of = {}, {}
+    seeds = [ROOT] + ([mate] if mate else [])
+    for i in seeds:
+        steps_of[i] = 0
+    frontier, step = list(seeds), 0
+    while frontier:
+        step += 1
+        nxt = []
+        for i in frontier:
+            for j in parents(i) + children(i) + partners(i) + siblings(i):
+                if j in steps_of:
+                    continue
+                steps_of[j] = step
+                line_of[j] = j if step == 1 else line_of.get(i)
+                nxt.append(j)
+        frontier = nxt
+    # A unit takes the line and the step count of whichever member is closest,
+    # so a spouse married in is placed by the relative they came with.
+    unit_line, unit_steps = {}, {}
+    for u, members in enumerate(units):
+        best = min(members, key=lambda m: steps_of.get(m, 10 ** 6))
+        unit_line[u] = line_of.get(best)
+        unit_steps[u] = steps_of.get(best, 10 ** 6)
+
     for u, members in enumerate(units):
         rows.setdefault(max(gen[m] for m in members), []).append(u)
     order = sorted(rows, reverse=True)          # oldest generation first
@@ -197,6 +231,27 @@ def main():
              for u in range(len(units))}
     down_of = {u: list(dict.fromkeys([unit[k] for m in units[u] for k in children(m)]))
                for u in range(len(units))}
+    # Rank the family's lines by how close they come to the couple, so the
+    # nearest line sits against the middle and the most distant out at the
+    # edge. Ties break on the name, so the drawing is stable between builds.
+    line_rank = {}
+    for ln in {unit_line[u] for u in range(len(units))} - {None}:
+        line_rank[ln] = (min(unit_steps[u] for u in range(len(units))
+                             if unit_line[u] == ln), ln)
+    line_rank[None] = (-1, "")
+
+    def line_key(u):
+        """Where a unit belongs: its line first, then its depth along it."""
+        return (line_rank[unit_line[u]], unit_steps[u], u)
+
+    # Seed every row with the lines in that order and, inside each line, the
+    # closest relatives first. Starting here matters more than it looks: the
+    # optimiser below only improves locally, and it is never allowed to move
+    # anyone out of their own line, so this is the structure it works within
+    # rather than something it can quietly undo.
+    for g in rows:
+        rows[g].sort(key=line_key)
+
     x = {}
 
     def pack(g):
@@ -255,6 +310,37 @@ def main():
                 out += max(kids) - min(kids) - SIDE_BY_SIDE * (len(kids) - 1)
         return out
 
+    def line_disorder():
+        """How wrongly each family line is ordered along itself.
+
+        Only units of the same line are ever compared, which is what makes this
+        cheap to satisfy. Comparing everyone with everyone, which was tried,
+        pits closeness against the crossing count for every column and loses;
+        asking only that one line runs in order from the middle outwards is
+        nearly free, because the crossing count mostly does not care which way
+        round a line's own members sit.
+
+        Each pair counts by how big the mistake is rather than simply that one
+        was made, so a cousin seven steps out standing inside a first cousin
+        weighs more than two fourth cousins in the wrong order.
+        """
+        if root_unit not in x:
+            return 0
+        here = middle(root_unit)
+        bad = 0
+        for g in rows:
+            groups = {}
+            for u in rows[g]:
+                if u == root_unit or u not in x or unit_line[u] is None:
+                    continue
+                groups.setdefault(unit_line[u], []).append(u)
+            for members in groups.values():
+                pts = sorted((abs(middle(u) - here), unit_steps[u]) for u in members)
+                bad += sum(pts[a][1] - pts[b][1]
+                           for a in range(len(pts)) for b in range(a + 1, len(pts))
+                           if pts[a][1] > pts[b][1])
+        return bad
+
     def parent_reach():
         """How far a child sits from its own parents.
 
@@ -279,7 +365,8 @@ def main():
     def cost():
         return (total_crossings()
                 + SIBLING_WEIGHT * sibling_spread()
-                + REACH_WEIGHT * parent_reach())
+                + REACH_WEIGHT * parent_reach()
+                + LINE_WEIGHT * line_disorder())
 
     def snapshot():
         return {g: list(rows[g]) for g in rows}
@@ -289,9 +376,23 @@ def main():
             rows[g] = list(snap[g])
 
     def reorder(g, key):
-        """Sort a row by key, keeping each family on its own side of the couple."""
-        left = sorted([u for u in rows[g] if unit_side(u) < 0], key=lambda u: (key[u], u))
-        right = sorted([u for u in rows[g] if unit_side(u) > 0], key=lambda u: (key[u], u))
+        """Sort a row by key, within the family lines rather than across them.
+
+        The line comes first and the key only decides the order inside it. Left
+        to itself this pass sorts whole rows by where the parents sit, which
+        reads well line by line and yet shuffles the lines themselves into a
+        different order in every row, so a reader following one family down the
+        page keeps losing it. Sorting inside each line costs a few crossings and
+        buys a tree that can actually be followed.
+        """
+        def rank(u):
+            # Depth decides the order inside a line and the parents' position
+            # only breaks ties. The other way round, which was tried first,
+            # leaves depth as a tiebreak that almost never gets consulted, and
+            # the most distant cousin keeps drifting back to the middle.
+            return (line_rank[unit_line[u]], unit_steps[u], key[u], u)
+        left = sorted([u for u in rows[g] if unit_side(u) < 0], key=rank)
+        right = sorted([u for u in rows[g] if unit_side(u) > 0], key=rank)
         has_root = root_unit in rows[g]
         rows[g] = left + ([root_unit] if has_root else []) + right
 
@@ -336,9 +437,13 @@ def main():
                 u = line[i]
                 if u == root_unit:
                     continue
+                # Only inside its own family line. Letting a unit land
+                # anywhere is what lets lines interleave, and an interleaved
+                # tree is unreadable however few lines it crosses.
                 spots_here = [j for j in range(len(line))
                               if j != i and line[j] != root_unit
-                              and unit_side(line[j]) == unit_side(u)]
+                              and unit_side(line[j]) == unit_side(u)
+                              and unit_line[line[j]] == unit_line[u]]
                 for j in spots_here:
                     trial = list(line)
                     trial.pop(i)
