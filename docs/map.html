@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Where the family lived</title>
+<style>
+  :root{
+    --bg:#0b0d11; --ink:#e9ecf3; --soft:#8d93a3; --line:#1e222c;
+    --his:#f0b429; --his-lit:#ffe08a; --hers:#b06bf5; --hers-lit:#d9b4ff;
+    --both:#2fd4c8; --both-lit:#9bf2ec;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    overflow:hidden;-webkit-text-size-adjust:100%}
+  header{position:fixed;z-index:6;top:0;left:0;right:0;padding:14px 18px 10px;
+    background:linear-gradient(#0b0d11ee,#0b0d1100);pointer-events:none}
+  h1{margin:0;font-size:19px;letter-spacing:-.2px}
+  #count{color:var(--soft);font-size:13px}
+  #stage{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+  #stage.drag{cursor:grabbing}
+  .land{fill:#141821;stroke:#232936;stroke-width:.7;vector-effect:non-scaling-stroke}
+  .spot{cursor:pointer}
+  .spot circle{vector-effect:non-scaling-stroke}
+  .spot text{font-size:var(--ts,10px);text-anchor:middle;fill:#cfd2da;paint-order:stroke;
+    stroke:#0b0d11;stroke-width:calc(var(--ts,10px) * .34);pointer-events:none}
+  .spot.on text{fill:#fff;font-weight:600}
+  #card{position:fixed;z-index:7;right:16px;top:64px;width:320px;max-width:calc(100vw - 32px);
+    max-height:calc(100vh - 120px);overflow:auto;background:#12151be8;border:1px solid var(--line);
+    border-radius:16px;padding:18px;backdrop-filter:blur(12px);display:none}
+  #card.on{display:block}
+  #card h2{margin:0 0 2px;font-size:18px}
+  #card .sub{color:var(--soft);font-size:12px;margin-bottom:12px}
+  #card h3{margin:14px 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+  #card ul{margin:0;padding-left:16px}
+  #card li{margin:2px 0;font-size:13px;color:#d4d8e2}
+  #shut{position:absolute;right:10px;top:8px;background:none;border:0;color:var(--soft);
+    font-size:20px;cursor:pointer;line-height:1}
+  #answer{position:fixed;z-index:6;left:18px;bottom:16px;max-width:min(430px,calc(100vw - 36px));
+    background:#12151be0;border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+    backdrop-filter:blur(10px)}
+  #answer h3{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--soft)}
+  #answer p{margin:0 0 8px;font-size:13.5px;color:#d4d8e2}
+  #answer p:last-child{margin:0}
+  .key{display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px;color:var(--soft)}
+  .key i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  #across{position:fixed;z-index:6;right:16px;bottom:16px;max-width:260px;
+    background:#12151be0;border:1px solid var(--line);border-radius:14px;padding:12px 14px;
+    backdrop-filter:blur(10px)}
+  #across h3{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--soft)}
+  #across p{margin:8px 0 0;font-size:12px;color:var(--soft)}
+  .chip{display:block;width:100%;text-align:left;margin:4px 0;background:#181c25;
+    border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:6px 10px;
+    font-size:13px;cursor:pointer}
+  .chip.both{border-color:#2fd4c866;color:var(--both-lit)}
+  .chip.on{background:#222835;border-color:#49525f}
+  nav{position:fixed;z-index:8;right:16px;top:14px;display:flex;gap:8px}
+  nav a,nav button{background:#12151be0;border:1px solid var(--line);color:var(--ink);
+    border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;text-decoration:none}
+  nav a:hover,nav button:hover{border-color:#39414f}
+  @media (max-width:760px){
+    #card{right:8px;left:8px;width:auto;top:58px;max-height:52vh}
+    #answer{left:8px;right:8px;bottom:62px;max-width:none;max-height:32vh;overflow:auto}
+    #across{display:none}
+    nav{left:8px;right:8px;bottom:12px;justify-content:center}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Where the family lived</h1>
+  <div id="count">loading</div>
+</header>
+
+<svg id="stage"><g id="world"></g></svg>
+
+<div id="card">
+  <button id="shut" aria-label="Close">&times;</button>
+  <h2 id="c-name"></h2>
+  <div class="sub" id="c-sub"></div>
+  <div id="c-lists"></div>
+</div>
+
+<div id="across"></div>
+
+<div id="answer">
+  <h3>Did the two families ever cross paths</h3>
+  <div id="a-body">working it out</div>
+  <p style="margin-top:10px">
+    <span class="key"><i style="background:var(--his)"></i>Maximilian's family</span>
+    <span class="key"><i style="background:var(--hers)"></i>Angelica's family</span>
+    <span class="key"><i style="background:var(--both)"></i>both</span>
+  </p>
+</div>
+
+<nav>
+  <button id="fitb">Fit</button>
+  <a href="index.html">The tree</a>
+</nav>
+
+<script>
+const stage = document.getElementById('stage');
+const world = document.getElementById('world');
+const ns = 'http://www.w3.org/2000/svg';
+const mk = (t, a) => { const e = document.createElementNS(ns, t);
+  for (const k in a) e.setAttribute(k, a[k]); return e; };
+
+// Equirectangular, squeezed by the latitude we care about so the shapes
+// do not look stretched. Good enough for one corner of one continent.
+const K = Math.cos(49 * Math.PI / 180);
+const px = lon => lon * K * 10;
+const py = lat => -lat * 10;
+
+let data = null, borders = null, view = {k:1, x:0, y:0}, picked = null;
+
+Promise.all([
+  fetch('places.json').then(r => r.json()),
+  fetch('borders.json').then(r => r.json())
+]).then(([p, b]) => { data = p; borders = b; draw(); answer(); fit(); });
+
+function draw(){
+  world.textContent = '';
+  const land = mk('g', {id:'land'});
+  borders.forEach(c => c.rings.forEach(r => {
+    const d = r.map(([lon, lat], i) => (i ? 'L' : 'M') + px(lon).toFixed(1) + ',' + py(lat).toFixed(1)).join(' ') + ' Z';
+    land.appendChild(mk('path', {d, class:'land'}));
+  }));
+  world.appendChild(land);
+
+  const spots = mk('g', {id:'spots'});
+  // Only the old country goes on the map. Putting New York on the same
+  // canvas squeezes the whole of Ukraine into a thumbnail for the sake of
+  // an ocean nobody needs to see.
+  data.places.filter(s => s.lon > 0).forEach(s => {
+    const n = s.his.length + s.hers.length;
+    const r = 4 + Math.sqrt(n) * 2.6;
+    const hue = s.both ? 'var(--both)' : (s.his.length ? 'var(--his)' : 'var(--hers)');
+    const g = mk('g', {class:'spot', 'data-name':s.name,
+      transform:`translate(${px(s.lon).toFixed(1)},${py(s.lat).toFixed(1)})`});
+    if (s.both) g.appendChild(mk('circle', {r:r + 7, fill:'none', stroke:hue,
+      'stroke-opacity':.35, 'stroke-width':1.5}));
+    g.appendChild(mk('circle', {r, fill:hue, 'fill-opacity':.3, stroke:hue, 'stroke-width':2}));
+    const t = mk('text', {y:-r - 7, 'data-r':r});
+    t.textContent = s.name;
+    g.appendChild(t);
+    spots.appendChild(g);
+  });
+  world.appendChild(spots);
+
+  america();
+  const old = data.places.filter(s => s.lon > 0).length;
+  document.getElementById('count').textContent =
+    `${old} towns in the old country, and New York  ·  relatives who have passed`;
+}
+
+// The American places, as a panel. They are all within a few miles of each
+// other and a long way from everything else, so a map of them says nothing.
+function america(){
+  const here = data.places.filter(s => s.lon < 0);
+  if (!here.length) return;
+  const box = document.getElementById('across');
+  box.innerHTML = '<h3>Across the ocean</h3>';
+  here.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (s.both ? ' both' : '');
+    b.textContent = s.name + '  ' + (s.his.length + s.hers.length);
+    b.onclick = () => pick(s.name);
+    box.appendChild(b);
+  });
+  const note = document.createElement('p');
+  note.textContent = 'Both families settled here. Only those who have passed are named.';
+  box.appendChild(note);
+}
+
+function answer(){
+  const body = document.getElementById('a-body');
+  const old = data.places.filter(s => s.lon > 0);
+  const his = old.filter(s => s.his.length && !s.hers.length).map(s => s.name);
+  const hers = old.filter(s => s.hers.length && !s.his.length).map(s => s.name);
+  const shared = old.filter(s => s.both).map(s => s.name);
+  body.innerHTML =
+    (shared.length
+      ? `<p>In the old country they shared <b>${shared.join(', ')}</b>.</p>`
+      : `<p>In the old country, <b>never</b>. Not one town here held both families.</p>`) +
+    `<p>Maximilian's people were in <b>${his.join(', ')}</b>. Angelica's were in <b>${hers.join(', ')}</b>. ` +
+    `Different provinces, hundreds of miles apart, no overlap at all.</p>` +
+    `<p>Both families then crossed to <b>New York</b>, and that is where the two halves of this tree met. ` +
+    `The map plots only the relatives who have passed, so the living generations who actually did the meeting ` +
+    `are not marked here. Their towns are their own business.</p>`;
+}
+
+function show(s){
+  const card = document.getElementById('card');
+  document.getElementById('c-name').textContent = s.name;
+  document.getElementById('c-sub').textContent = s.modern;
+  const box = document.getElementById('c-lists');
+  box.textContent = '';
+  [['Maximilian\u2019s family', s.his, 'var(--his-lit)'],
+   ['Angelica\u2019s family', s.hers, 'var(--hers-lit)']].forEach(([label, who, hue]) => {
+    if (!who.length) return;
+    const h = document.createElement('h3');
+    h.textContent = label; h.style.color = hue; box.appendChild(h);
+    const ul = document.createElement('ul');
+    who.forEach(n => { const li = document.createElement('li'); li.textContent = n; ul.appendChild(li); });
+    box.appendChild(ul);
+  });
+  card.classList.add('on');
+}
+
+function pick(name){
+  picked = name;
+  document.querySelectorAll('.spot').forEach(n =>
+    n.classList.toggle('on', n.dataset.name === name));
+  document.querySelectorAll('#across .chip').forEach(n =>
+    n.classList.toggle('on', n.textContent.startsWith(name + '  ')));
+  const s = data.places.find(x => x.name === name);
+  if (s) show(s);
+}
+
+function apply(){
+  world.setAttribute('transform', `translate(${view.x},${view.y}) scale(${view.k})`);
+  // Counter-scale the labels. Without this the names grow with the map and
+  // Korosten ends up the size of a country.
+  world.style.setProperty('--ts', (10 / view.k) + 'px');
+  // Lift the label clear of the circle, which does keep its real size.
+  document.querySelectorAll('.spot text').forEach(t => {
+    t.setAttribute('y', -(+t.dataset.r) - 4 / view.k);
+  });
+}
+
+function fit(){
+  const b = document.getElementById('spots').getBBox();
+  const w = innerWidth, h = innerHeight;
+  const pad = innerWidth < 760 ? 30 : 90;
+  view.k = Math.min((w - pad * 2) / b.width, (h - pad * 2 - 150) / b.height);
+  view.x = w / 2 - (b.x + b.width / 2) * view.k;
+  view.y = (h - 120) / 2 - (b.y + b.height / 2) * view.k + 30;
+  apply();
+}
+
+let drag = null;
+stage.addEventListener('pointerdown', e => {
+  if (e.target.closest('#card, header, nav, #answer')) return;
+  drag = {x:e.clientX, y:e.clientY, vx:view.x, vy:view.y, moved:false};
+  stage.classList.add('drag');
+});
+stage.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+  view.x = drag.vx + dx; view.y = drag.vy + dy; apply();
+});
+addEventListener('pointerup', e => {
+  stage.classList.remove('drag');
+  if (drag && !drag.moved){
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const spot = el && el.closest ? el.closest('.spot') : null;
+    if (spot) pick(spot.dataset.name);
+    else if (!el || !el.closest('#card, header, nav, #answer')){
+      document.getElementById('card').classList.remove('on');
+      document.querySelectorAll('.spot').forEach(n => n.classList.remove('on'));
+    }
+  }
+  drag = null;
+});
+stage.addEventListener('wheel', e => {
+  e.preventDefault();
+  const f = Math.exp(-e.deltaY * 0.0014);
+  const k = Math.min(14, Math.max(0.25, view.k * f));
+  const r = k / view.k;
+  view.x = e.clientX - (e.clientX - view.x) * r;
+  view.y = e.clientY - (e.clientY - view.y) * r;
+  view.k = k; apply();
+}, {passive:false});
+document.getElementById('shut').onclick = () => {
+  document.getElementById('card').classList.remove('on');
+  document.querySelectorAll('.spot').forEach(n => n.classList.remove('on'));
+};
+document.getElementById('fitb').onclick = fit;
+addEventListener('resize', fit);
+</script>
+</body>
+</html>

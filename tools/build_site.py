@@ -47,6 +47,39 @@ def dated(text):
     return bool(YEAR.search(text) or MONTH.search(text))
 
 
+# Where the family has lived. Only places the archive actually records for a
+# person appear here; nothing is guessed from a surname or a region.
+WHERE = {
+    "Odessa":        (46.48, 30.72, "Odesa, Ukraine"),
+    "Dzygovka":      (48.45, 28.27, "Dzyhivka, Vinnytsia oblast, Ukraine"),
+    "Kremenchuk":    (49.07, 33.42, "Kremenchuk, Poltava oblast, Ukraine"),
+    "Yevpatoria":    (45.19, 33.37, "Yevpatoria, Crimea"),
+    "Chernivtsi":    (48.29, 25.94, "Chernivtsi, Ukraine"),
+    "Korosten":      (50.95, 28.65, "Korosten, Zhytomyr region, Ukraine"),
+    "Kamenny Brod":  (50.42, 27.83, "Kamianyi Brid, Zhytomyr region, Ukraine"),
+    "Zhytomyr":      (50.25, 28.66, "Zhytomyr, Ukraine"),
+    "Yampol":        (48.24, 28.28, "Yampil, Vinnytsia oblast, Ukraine"),
+    "Polotsk":       (55.49, 28.80, "Polatsk, Belarus"),
+    "Vitebsk":       (55.19, 30.20, "Vitsebsk, Belarus"),
+    "Pskov":         (57.82, 28.33, "Pskov, Russia"),
+    "Marksshtadt":   (51.71, 46.75, "Marks, Saratov oblast, Russia"),
+    "Dushanbe":      (38.56, 68.79, "Dushanbe, Tajikistan"),
+    "Tashkent":      (41.30, 69.24, "Tashkent, Uzbekistan"),
+    "Berdichev":     (49.90, 28.60, "Berdychiv, Ukraine"),
+    "Kishinev":      (47.01, 28.86, "Chisinau, Moldova"),
+    "Criuleni":      (47.21, 29.16, "Criuleni, Moldova"),
+    "Bershad":       (48.37, 29.53, "Bershad, Ukraine"),
+    "Tulchin":       (48.68, 28.85, "Tulchyn, Ukraine"),
+    "Shepetovka":    (50.18, 27.07, "Shepetivka, Ukraine"),
+    "Ternovka":      (48.53, 29.97, "Ternivka, Ukraine"),
+    "Velizh":        (55.60, 31.20, "Velizh, Russia"),
+    "Brooklyn":      (40.65, -73.95, "Brooklyn, New York"),
+    "Staten Island": (40.58, -74.15, "Staten Island, New York"),
+    "New York":      (40.71, -74.01, "New York"),
+    "Siberia":       (56.00, 85.00, "Siberia, where exactly is not known"),
+}
+
+
 def main():
     data = json.load(open(SOURCE, encoding="utf-8"))
     people = data["people"]
@@ -341,6 +374,12 @@ def main():
         if living and photo:
             held_back.append(f"{p['name']}: photograph")
             photo = ""
+        # Where a living person has been, above all in wartime, is their own
+        # business. The map is about the ancestors.
+        lived = [x for x in p.get("places", []) if x in WHERE]
+        if living and lived:
+            held_back.append(f"{p['name']}: places lived ({len(lived)})")
+            lived = []
         years = p.get("years", "")
         if living:
             if years:
@@ -358,6 +397,8 @@ def main():
             "living": living,
             "years": years,
             "place": p.get("place", ""),
+            "places": lived,
+            "side": "his" if side.get(i, -1) < 0 else "hers",
             "photo": photo,
             "facts": facts,
             "father": p.get("father"),
@@ -393,6 +434,24 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(site, f, ensure_ascii=False, separators=(",", ":"))
+
+    # The map: who was where, and the places both families touched.
+    at = {}
+    for p in out_people:
+        for name in p["places"]:
+            spot = at.setdefault(name, {"name": name, "lat": WHERE[name][0],
+                                        "lon": WHERE[name][1], "modern": WHERE[name][2],
+                                        "his": [], "hers": []})
+            spot["his" if p["side"] == "his" else "hers"].append(p["name"])
+    places = sorted(at.values(), key=lambda s: -(len(s["his"]) + len(s["hers"])))
+    for spot in places:
+        spot["both"] = bool(spot["his"]) and bool(spot["hers"])
+    shared = [s["name"] for s in places if s["both"]]
+    with open(os.path.join(REPO, "docs", "places.json"), "w", encoding="utf-8") as f:
+        json.dump({"updated": data.get("updated", ""), "places": places, "shared": shared},
+                  f, ensure_ascii=False, separators=(",", ":"))
+    print(f"{len(places)} places -> docs/places.json; "
+          f"both families: {', '.join(shared) if shared else 'nowhere'}")
 
     print(f"{len(out_people)} people, {len(lines)} links, "
           f"{site['columns']} columns, {site['rows']} rows -> docs/family.json")

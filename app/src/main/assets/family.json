@@ -218,6 +218,9 @@
    "mother": "berta-g",
    "siblingsNamed": [
     "mariya-red"
+   ],
+   "places": [
+    "Dzygovka"
    ]
   },
   {
@@ -385,7 +388,10 @@
     "His father went to the war and did not come back, so he grew up without him.",
     "His mother's family came out of the Zhytomyr country, north of Odessa."
    ],
-   "photo": "eric"
+   "photo": "eric",
+   "places": [
+    "Odessa"
+   ]
   },
   {
    "id": "rita",
@@ -402,7 +408,10 @@
     "One of two sisters. The other was Zoya.",
     "Her mother Fanya's family, the Sharkanskys, are the best documented line in this tree."
    ],
-   "photo": "rita"
+   "photo": "rita",
+   "places": [
+    "Odessa"
+   ]
   },
   {
    "id": "aleksandr",
@@ -453,6 +462,10 @@
     "Died in the Second World War. The family thinks he was a soldier, and that there was a death notice.",
     "His patronymic is not known, which is the single biggest gap in the Gendler line.",
     "Russian records would write him Абрам or Авраам."
+   ],
+   "places": [
+    "Kamenny Brod",
+    "Odessa"
    ]
   },
   {
@@ -467,6 +480,10 @@
     "Eric's mother.",
     "Her father or grandfather was killed in a pogrom in Ukraine.",
     "Her nephews, Leonid and Anatoly Mayzlish, lived in Zhytomyr."
+   ],
+   "places": [
+    "Korosten",
+    "Zhytomyr"
    ]
   },
   {
@@ -507,7 +524,10 @@
     "Her birth is in the Odessa rabbinate register for 1902.",
     "One of at least six children of Iosif and Zislya."
    ],
-   "photo": "fanya"
+   "photo": "fanya",
+   "places": [
+    "Odessa"
+   ]
   },
   {
    "id": "iosif",
@@ -523,7 +543,10 @@
     "The registers write him Іось Ицковъ, so his father was Itsko.",
     "He married Zislya in 1894, and the marriage record is the oldest document in this archive."
    ],
-   "photo": "iosif"
+   "photo": "iosif",
+   "places": [
+    "Odessa"
+   ]
   },
   {
    "id": "zosya",
@@ -538,7 +561,10 @@
     "The family says Zosya. The registers say Зисля, Zislya. Same woman.",
     "Married Iosif in 1894."
    ],
-   "photo": "zosya"
+   "photo": "zosya",
+   "places": [
+    "Odessa"
+   ]
   },
   {
    "id": "itsko",
@@ -683,6 +709,9 @@
     "He was not there when Aleksandr was born, and the family has never agreed on what happened to him.",
     "His sister was Tsilya, who married Victor Volotsenko.",
     "Not one record of him has been found anywhere yet."
+   ],
+   "places": [
+    "Vitebsk"
    ]
   },
   {
@@ -698,6 +727,9 @@
     "Evgeniya on paper, Raisa at home.",
     "Born a Krivosheyeva, which is why her sons carry that name and not their father's.",
     "Married three times. The last, in the 1970s, is where the name Teplitskaya came from."
+   ],
+   "places": [
+    "Polotsk"
    ]
   },
   {
@@ -710,6 +742,9 @@
    "facts": [
     "Known from his daughter's patronymic, Abramovna.",
     "His grandson born in 1933 was named Abram, which in this tradition means he had already died."
+   ],
+   "places": [
+    "Polotsk"
    ]
   },
   {
@@ -726,6 +761,11 @@
     "Evgeniya's mother, and Aleksandr's grandmother. This is why the boys carry Krivosheyev and not their father's name.",
     "Born in Pskov in 1893, a housewife, living in Odessa before the war.",
     "In 1942 she is registered at Marksshtadt on the Volga with Abram and Aron. The clerk wrote her down as the boys' mother, which she was not. She was the adult who had them."
+   ],
+   "places": [
+    "Pskov",
+    "Marksshtadt",
+    "Odessa"
    ]
   },
   {
@@ -813,6 +853,9 @@
     "Alla's father.",
     "Family story: taken prisoner of war, escaped to America with an American, had a family there, then came back to Odessa.",
     "Nothing of that has been found in any record, which is why it is still only a story."
+   ],
+   "places": [
+    "Odessa"
    ]
   },
   {
@@ -827,6 +870,9 @@
    "facts": [
     "Alla's mother. Liza at home, Leya on paper.",
     "One of the older children of eleven."
+   ],
+   "places": [
+    "Odessa"
    ]
   },
   {
@@ -895,6 +941,9 @@
    "facts": [
     "He and Vera had eleven children. About four died as babies during the war.",
     "Died in Odessa."
+   ],
+   "places": [
+    "Odessa"
    ]
   },
   {
@@ -908,6 +957,9 @@
    "facts": [
     "Alla remembers her being in the evacuation.",
     "Died in Odessa."
+   ],
+   "places": [
+    "Odessa"
    ]
   },
   {
@@ -962,6 +1014,9 @@
     "Ilya's father.",
     "Angelica's grandfather.",
     "No Rozenfeld appears among the 524 people Yad Vashem records as dying in Evpatoria, so the family most likely came to the town later."
+   ],
+   "places": [
+    "Yevpatoria"
    ]
   },
   {
@@ -979,7 +1034,11 @@
     "Rozenfeld is her married name. Her maiden name is still unknown, so her own line stops at her.",
     "She died in Brooklyn. The year is either 2024 or 2025; the family was not sure which."
    ],
-   "years": "about 1924 - 2024"
+   "years": "about 1924 - 2024",
+   "places": [
+    "New York",
+    "Brooklyn"
+   ]
   },
   {
    "id": "garry-rus",
@@ -1061,6 +1120,11 @@
     "A hairdresser, like his brother Azya.",
     "He appears on the Dzygovka register of January 1943 as Iasa, aged 35, a frizer, married to Basia.",
     "He is buried in Staten Island, so he reached America in old age."
+   ],
+   "places": [
+    "Staten Island",
+    "Dzygovka",
+    "New York"
    ]
   },
   {
@@ -1077,6 +1141,10 @@
     "Daniil's mother.",
     "Zhanna writes her name Verta. The wartime records call her Basia, and her daughter's survivor form Basya, which is the Yiddish name behind the Russian Berta.",
     "She died in 1984 and is buried in Evpatoria."
+   ],
+   "places": [
+    "Dzygovka",
+    "Yevpatoria"
    ]
   },
   {
@@ -1106,6 +1174,9 @@
    "facts": [
     "Yakov's and Azya's father. Angelica's great-great-grandfather.",
     "Named on the page Daniil wrote for Azya."
+   ],
+   "places": [
+    "Dzygovka"
    ]
   },
   {
@@ -1119,6 +1190,9 @@
    "facts": [
     "Yakov's and Azya's mother.",
     "Named on the page Daniil wrote for Azya."
+   ],
+   "places": [
+    "Dzygovka"
    ]
   },
   {
@@ -1134,6 +1208,9 @@
     "A hairdresser in Dzygovka.",
     "He served in the Soviet army and was killed in action in 1943, aged 28.",
     "Daniil submitted his page at Yad Vashem, naming himself as the nephew."
+   ],
+   "places": [
+    "Dzygovka"
    ]
   },
   {
@@ -1144,6 +1221,9 @@
    "facts": [
     "Verta's father, named by her patronymic Abramovna.",
     "Three men born in Dzygovka name an Abram Garber as their father. They are probably her brothers, but nothing proves it."
+   ],
+   "places": [
+    "Dzygovka"
    ]
   },
   {
@@ -1160,6 +1240,10 @@
     "His patronymic names his own father Mark, which Kremenchuk records write as Mordko.",
     "The one Bluvshteyn household Yad Vashem records in Kremenchuk is Mordko and Brayne, shot there in 1941 with their son Iosif. They may be his parents and brother. Nothing proves it yet.",
     "Buried in Chernivtsi."
+   ],
+   "places": [
+    "Kremenchuk",
+    "Chernivtsi"
    ]
   },
   {
@@ -1182,6 +1266,9 @@
    "mother": "pasha-lom",
    "siblingsNamed": [
     "simon-lom"
+   ],
+   "places": [
+    "Kremenchuk"
    ]
   },
   {
@@ -1191,6 +1278,9 @@
    "place": "Kremenchuk",
    "facts": [
     "Grigory's father, named by his patronymic Markovich."
+   ],
+   "places": [
+    "Kremenchuk"
    ]
   },
   {
