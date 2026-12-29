@@ -1084,18 +1084,50 @@
     "Brooklyn"
    ],
    "photo": "yana",
-   "father": "lazar-frum"
+   "father": "lazar-frum",
+   "mother": "genya-frum"
   },
   {
    "id": "lazar-frum",
    "name": "Lazar Frumkin",
    "branch": "ROZENFELD",
    "living": false,
-   "spouses": [],
+   "spouses": [
+    "genya-frum"
+   ],
    "facts": [
     "Alla's father, so Angelica's great-grandfather.",
-    "His name comes from her patronymic, Lazarevna. Nothing else about him is known yet: not his years, not his wife's name, not what he did.",
-    "Lazar is the Russian form of Eliezer, which is the name to look for in Hebrew records."
+    "Born in 1888. His name comes from Alla's patronymic, Lazarevna.",
+    "Lazar is the Russian form of Eliezer, so Soviet papers would hold him as Lazar and Jewish ones as Eliezer or Leizer. Both spellings have to be searched."
+   ],
+   "years": "b. 1888"
+  },
+  {
+   "id": "genya-frum",
+   "name": "Genya Baruchovna Frumkina",
+   "branch": "ROZENFELD",
+   "living": false,
+   "years": "1891 - 1970",
+   "spouses": [
+    "lazar-frum"
+   ],
+   "father": "baruch-x",
+   "facts": [
+    "Alla's mother, so Angelica's great-grandmother.",
+    "Born in 1891, died in 1970.",
+    "Frumkina is her married name. Her own maiden name is not known yet."
+   ]
+  },
+  {
+   "id": "baruch-x",
+   "name": "Baruch",
+   "branch": "ROZENFELD",
+   "living": false,
+   "spouses": [],
+   "facts": [
+    "Genya's father, so Angelica's great-great-grandfather.",
+    "Known only from Genya's patronymic, Baruchovna. His surname is not known, because Genya's maiden name is not known.",
+    "Baruch is also written Borukh, so both spellings have to be searched."
    ]
   },
   {
