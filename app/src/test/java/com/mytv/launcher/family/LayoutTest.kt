@@ -61,7 +61,12 @@ class LayoutTest {
         assertTrue(layout.lines.any { it.kind == Layout.Line.Kind.COUPLE })
         assertTrue(layout.lines.any { it.kind == Layout.Line.Kind.PARENT })
         assertTrue(layout.lines.any { it.kind == Layout.Line.Kind.SIBLING })
-        assertTrue(layout.lines.any { it.kind == Layout.Line.Kind.RELATIVE })
+        // A dashed relative line is a placeholder for a link we cannot yet
+        // draw properly. The only one became a real parent chain, so demand
+        // the line only while the data still asks for one.
+        if (tree.people.any { it.relatives.isNotEmpty() }) {
+            assertTrue(layout.lines.any { it.kind == Layout.Line.Kind.RELATIVE })
+        }
     }
 
     /** Nobody is left floating with no line at all: they would look like a mistake. */

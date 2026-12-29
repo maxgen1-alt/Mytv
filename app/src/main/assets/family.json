@@ -943,11 +943,51 @@
    "living": true,
    "father": "victor-v",
    "mother": "tsilya",
-   "relatives": [
-    "anthony-v"
+   "facts": [
+    "Aleksandr's first cousin.",
+    "Lena's father."
+   ]
+  },
+  {
+   "id": "lena-v",
+   "name": "Lena Volotsenko",
+   "branch": "KRIVOSHEYEV",
+   "living": true,
+   "father": "pavel-v",
+   "spouses": [
+    "yan-x"
    ],
    "facts": [
-    "Aleksandr's first cousin."
+    "Pavel's daughter.",
+    "Married to Yan.",
+    "Dimitri's mother."
+   ]
+  },
+  {
+   "id": "yan-x",
+   "name": "Yan",
+   "branch": "KRIVOSHEYEV",
+   "living": true,
+   "spouses": [
+    "lena-v"
+   ],
+   "facts": [
+    "Married to Lena.",
+    "Dimitri's father.",
+    "Nobody has given his surname."
+   ]
+  },
+  {
+   "id": "dimitri-v",
+   "name": "Dimitri Volotsenko",
+   "branch": "KRIVOSHEYEV",
+   "living": true,
+   "father": "yan-x",
+   "mother": "lena-v",
+   "facts": [
+    "Lena and Yan's son.",
+    "Anthony's father.",
+    "He carries his mother's surname rather than his father's."
    ]
   },
   {
@@ -966,13 +1006,12 @@
    "name": "Anthony Volotsenko",
    "branch": "KRIVOSHEYEV",
    "living": true,
-   "relatives": [
-    "pavel-v"
-   ],
    "facts": [
     "A cousin of Maximilian's, in the United States.",
-    "Descended from Pavel. Exactly how is not worked out yet."
-   ]
+    "Dimitri's son. The line runs Tsilya, then Pavel, then Lena, then Dimitri, then Anthony.",
+    "The family also writes the surname Voletsenko."
+   ],
+   "father": "dimitri-v"
   },
   {
    "id": "yakov",
