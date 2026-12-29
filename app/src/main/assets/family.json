@@ -197,7 +197,9 @@
    ],
    "father": "grigory-bl",
    "mother": "mariya-lom",
-   "place": "Kremenchuk"
+   "place": "Kremenchuk",
+   "photo": "yelena",
+   "photoShared": true
   },
   {
    "id": "rusovskiy",

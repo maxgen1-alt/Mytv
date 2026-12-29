@@ -81,6 +81,20 @@
   #who button i{width:9px;height:9px;border-radius:50%;flex:none;font-style:normal}
   #who button small{color:var(--soft);font-size:11px;margin-left:auto;white-space:nowrap}
   #tabs a.tab-link{text-decoration:none;display:inline-flex;align-items:center}
+  #album{position:fixed;z-index:7;left:16px;bottom:16px;margin:0;width:min(340px,38vw);
+    background:#12151bee;border:1px solid var(--line);border-radius:16px;padding:10px;
+    backdrop-filter:blur(12px);display:none;transition:width .35s cubic-bezier(.2,.7,.3,1)}
+  #album.on{display:block}
+  #album.big{width:min(1100px,calc(100vw - 32px))}
+  #album img{width:100%;display:block;border-radius:10px;cursor:zoom-in}
+  #album.big img{cursor:zoom-out}
+  #album figcaption{color:var(--soft);font-size:12px;padding:8px 4px 2px;line-height:1.45}
+  #album-shut{position:absolute;right:8px;top:6px;background:#0b0d11aa;border:0;color:#fff;
+    font-size:18px;line-height:1;width:26px;height:26px;border-radius:50%;cursor:pointer}
+  @media (max-width:760px){
+    #album{left:8px;right:8px;width:auto;bottom:66px}
+    #album.big{width:auto}
+  }
 #tabs{position:fixed;z-index:9;left:16px;top:60px;display:flex;gap:8px;flex-wrap:wrap;max-width:62vw;
     transition:transform .3s cubic-bezier(.2,.7,.3,1)}
   /* When the list is out, step the chips clear of it instead of sitting on top. */
@@ -129,9 +143,17 @@
   <button data-go="list">&#9776; Everybody</button>
   <button data-go="me">Maximilian</button>
   <button data-go="angelica">Angelica</button>
+  <button data-go="his">The Gendlers</button>
+  <button data-go="hers">The Rozenfelds</button>
   <button data-go="fit">Whole tree</button>
   <a class="tab-link" href="map.html">The map</a>
 </div>
+
+<figure id="album">
+  <img id="album-img" alt="">
+  <figcaption id="album-cap"></figcaption>
+  <button id="album-shut" aria-label="Close">&times;</button>
+</figure>
 
 <div id="zoom">
   <button id="zin" aria-label="Zoom in">+</button>
@@ -516,9 +538,82 @@ find.addEventListener('input', () => {
   hits.style.display = 'block';
 });
 document.getElementById('shut').onclick = clear;
+const ALBUM = {
+  his:  {src:'photos/gendlers.webp',
+         cap:'The Gendlers. Maximilian\u2019s side of the family, at the wedding.'},
+  hers: {src:'photos/rozenfelds.webp',
+         cap:'The Rozenfelds. Angelica\u2019s side of the family, at the wedding.'},
+};
+
+/* A whole side of the family at once: everyone on that side lit, the rest
+   faded, the view framed around them, and the family photograph alongside. */
+function branch(side){
+  picked = null;
+  kin = new Set(data.people.filter(p => p.side === side).map(p => p.id));
+  document.querySelectorAll('.node').forEach(n => {
+    const mine = kin.has(n.dataset.id);
+    n.classList.toggle('kin', mine);
+    n.classList.toggle('faded', !mine);
+    const p = by[n.dataset.id], c = n.querySelector('circle');
+    c.setAttribute('stroke', mine ? lit(p.branch) : hue(p.branch));
+    c.setAttribute('stroke-width', mine ? 3 : 2);
+    c.setAttribute('fill-opacity', mine ? .45 : .14);
+  });
+  document.querySelectorAll('.edge, .glow').forEach(e => {
+    const on = kin.has(e.dataset.from) && kin.has(e.dataset.to);
+    if (e.classList.contains('glow')) { e.setAttribute('opacity', on ? .2 : 0); return; }
+    if (!e.dataset.from) return;
+    e.setAttribute('opacity', on ? .9 : .08);
+    e.setAttribute('stroke-width', on ? 2.8 : 2.2);
+    if (on) e.setAttribute('stroke', lit(by[e.dataset.to].branch));
+  });
+  document.getElementById('card').classList.remove('on');
+  frame([...kin]);
+  album(side);
+}
+
+/* Fit the view around a set of people rather than the whole tree. */
+function frame(ids){
+  const who = ids.map(i => by[i]).filter(Boolean);
+  if (!who.length) return;
+  const xs = who.map(cx), ys = who.map(cy);
+  const x0 = Math.min(...xs) - COL, x1 = Math.max(...xs) + COL;
+  const y0 = Math.min(...ys) - ROW, y1 = Math.max(...ys) + ROW;
+  const w = stage.clientWidth, h = stage.clientHeight;
+  // Give the branch the full width. The Gendlers run forty columns across,
+  // and reserving a strip for the photograph shrank them to unreadable dots.
+  // Sit the tree in the upper band instead, which leaves the bottom corner
+  // free for the photograph without stealing any width from the tree.
+  const room = w - 48;
+  const tall = h * (w > 760 ? 0.72 : 0.56) - 110;
+  view.k = Math.max(0.12, Math.min(room / (x1 - x0), tall / (y1 - y0), 1));
+  view.x = 24 + (room - (x1 - x0) * view.k) / 2 - x0 * view.k;
+  view.y = 104 + (tall - (y1 - y0) * view.k) / 2 - y0 * view.k;
+  world.style.transition = 'transform .5s cubic-bezier(.2,.7,.3,1)';
+  apply();
+  setTimeout(() => world.style.transition = '', 540);
+}
+
+function album(side){
+  const box = document.getElementById('album');
+  const it = ALBUM[side];
+  if (!it) return box.classList.remove('on');
+  document.getElementById('album-img').src = it.src;
+  document.getElementById('album-cap').textContent = it.cap;
+  box.classList.remove('big');
+  box.classList.add('on');
+}
+
+document.getElementById('album-img').onclick = () =>
+  document.getElementById('album').classList.toggle('big');
+document.getElementById('album-shut').onclick = () =>
+  document.getElementById('album').classList.remove('on');
+
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
   const go = b.dataset.go;
   if (go === 'list') return roll();
+  if (go === 'his' || go === 'hers') { roll(false); return branch(go); }
+  album(null);
   if (go === 'fit') { clear(); roll(false); return fit(); }
   pick(go); centre(go); roll(false);
 });

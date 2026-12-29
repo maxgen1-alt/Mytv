@@ -55,6 +55,8 @@ data class Person(
     val facts: List<String> = emptyList(),
     /** A photograph that ships inside the app, named without the fam_ prefix. */
     val photo: String? = null,
+    /** Set only where Max named this living person's photograph himself. */
+    val photoShared: Boolean = false,
     /** A photograph added later, loaded over the network. */
     val photoUrl: String? = null,
 ) {
@@ -175,6 +177,7 @@ object Family {
         "tsetsilia" to R.drawable.fam_tsetsilia,
         "volf" to R.drawable.fam_volf,
         "zosya" to R.drawable.fam_zosya,
+        "yelena" to R.drawable.fam_yelena,
         "zoya" to R.drawable.fam_zoya,
     )
 
@@ -210,6 +213,7 @@ object Family {
         place = o.optString("place"),
         facts = o.strings("facts"),
         photo = o.optStringOrNull("photo"),
+        photoShared = o.optBoolean("photoShared"),
         photoUrl = o.optStringOrNull("photoUrl"),
     )
 

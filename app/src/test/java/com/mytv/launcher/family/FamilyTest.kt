@@ -105,8 +105,10 @@ class FamilyTest {
         people.mapNotNull { it.photo }.forEach {
             assertTrue("no drawable for $it", it in Family.photosByName)
         }
-        people.filter { it.photo != null }.forEach { assertTrue(it.id, !it.living) }
-        assertEquals(13, people.count { it.photo != null })
+        // A living person gets a face only where Max named that photograph.
+        people.filter { it.photo != null && it.living }
+            .forEach { assertTrue("${it.id} is living and unapproved", it.photoShared) }
+        assertEquals(14, people.count { it.photo != null })
     }
 
     @Test fun everyBranchNameIsOneWeKnow() {

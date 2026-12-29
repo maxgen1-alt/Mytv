@@ -371,7 +371,10 @@ def main():
         # A face names a person far better than a date does, so photographs of
         # living people stay off the shared page along with their years.
         photo = p.get("photo") or ""
-        if living and photo:
+        # A face names a person far better than a date does, so photographs of
+        # living people stay off the shared page, unless Max named that one
+        # himself.
+        if living and photo and not p.get("photoShared"):
             held_back.append(f"{p['name']}: photograph")
             photo = ""
         # Where a living person has been, above all in wartime, is their own
