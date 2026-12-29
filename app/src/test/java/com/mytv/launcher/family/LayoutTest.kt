@@ -121,9 +121,15 @@ class LayoutTest {
         }
         // The tree keeps growing, so a fixed count would fail on every new
         // relative rather than on a real regression. Judge the weave per edge.
+        //
+        // The two bars below pull against each other: squeezing children
+        // closer to their parents buys shorter lines at the price of more
+        // crossings. A line sweeping sixteen columns cannot be followed at
+        // all, while two lines crossing near each other read fine, so the
+        // long-line bar is the tight one and this is the loose one.
         val edges = layout.lines.count { it.kind == Layout.Line.Kind.PARENT }
         assertTrue("$crossings crossings over $edges edges",
-            crossings <= edges * 0.6f)
+            crossings <= edges * 0.7f)
 
         val spans = layout.lines.filter { it.kind == Layout.Line.Kind.PARENT }.mapNotNull { l ->
             val a = layout.spots[l.from]; val b = layout.spots[l.to]
@@ -131,7 +137,7 @@ class LayoutTest {
         }
         assertTrue("longest sweep ${spans.max()}", spans.max() < 15f)
         assertTrue("${spans.count { it > 5f }} long lines over $edges edges",
-            spans.count { it > 5f } <= edges * 0.13f)
+            spans.count { it > 5f } <= edges * 0.10f)
     }
 
     /** Brothers and sisters belong next to each other, not at opposite ends. */

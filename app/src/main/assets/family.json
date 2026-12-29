@@ -769,7 +769,78 @@
    "father": "iosif",
    "mother": "zosya",
    "facts": [
-    "Fanya's sister. Her husband's surname was Kantarzhi."
+    "Fanya's sister.",
+    "Her husband's surname was Kantarzhi.",
+    "Zina's mother."
+   ]
+  },
+  {
+   "id": "zina-sh",
+   "name": "Zina Sharkanskaya",
+   "branch": "MORDKOVICH",
+   "living": true,
+   "mother": "raya",
+   "spouses": [
+    "roman-vek"
+   ],
+   "facts": [
+    "Raya's daughter.",
+    "She married Roman Veksler.",
+    "Igor's mother.",
+    "She carries her mother's surname rather than Kantarzhi."
+   ]
+  },
+  {
+   "id": "roman-vek",
+   "name": "Roman Veksler",
+   "branch": "MORDKOVICH",
+   "living": true,
+   "spouses": [
+    "zina-sh"
+   ],
+   "facts": [
+    "Married to Zina.",
+    "Igor's father."
+   ]
+  },
+  {
+   "id": "igor-vek",
+   "name": "Igor Veksler",
+   "branch": "MORDKOVICH",
+   "living": true,
+   "father": "roman-vek",
+   "mother": "zina-sh",
+   "facts": [
+    "Zina and Roman's son.",
+    "Rebecca and David's father."
+   ]
+  },
+  {
+   "id": "rebecca-vek",
+   "name": "Rebecca Veksler",
+   "branch": "MORDKOVICH",
+   "living": true,
+   "father": "igor-vek",
+   "siblingsNamed": [
+    "david-vek"
+   ],
+   "facts": [
+    "Igor's daughter.",
+    "David's sister."
+   ]
+  },
+  {
+   "id": "david-vek",
+   "name": "David Veksler",
+   "branch": "MORDKOVICH",
+   "living": true,
+   "father": "igor-vek",
+   "siblingsNamed": [
+    "rebecca-vek"
+   ],
+   "facts": [
+    "Igor's son.",
+    "Rebecca's brother."
    ]
   },
   {

@@ -336,7 +336,7 @@ class Layout(private val tree: Tree) {
         const val ORDERING_PASSES = 30
         const val SWAP_PASSES = 12
         const val SIBLING_WEIGHT = 0.8f
-        const val REACH_WEIGHT = 0.2f
+        const val REACH_WEIGHT = 0.8f
         const val REACH_FREE = 3f
         const val NUDGE_PASSES = 40
         const val BIG = 1e9f
