@@ -92,4 +92,42 @@ class LayoutTest {
         val right = layout.spots.values.count { it.x > her }
         assertTrue("left $left right $right", left > 10 && right > 10)
     }
+
+    /**
+     * The tree used to weave: a hundred crossings, and lines sweeping twenty
+     * columns across the picture. These numbers are the floor, so that a
+     * change to the layout cannot quietly put the weaving back.
+     */
+    @Test fun theLinesDoNotWeave() {
+        val rows = layout.spots.values.groupBy { it.row }
+        var crossings = 0
+        val sorted = rows.keys.sorted()
+        for (r in 0 until sorted.size - 1) {
+            val edges = layout.lines
+                .filter { it.kind == Layout.Line.Kind.PARENT }
+                .mapNotNull { l ->
+                    val a = layout.spots[l.from] ?: return@mapNotNull null
+                    val b = layout.spots[l.to] ?: return@mapNotNull null
+                    if (a.row == sorted[r] && b.row == sorted[r + 1]) a.x to b.x else null
+                }
+            for (i in edges.indices) for (j in i + 1 until edges.size) {
+                if ((edges[i].first - edges[j].first) * (edges[i].second - edges[j].second) < 0) crossings++
+            }
+        }
+        assertTrue("$crossings crossings", crossings <= 70)
+
+        val spans = layout.lines.filter { it.kind == Layout.Line.Kind.PARENT }.mapNotNull { l ->
+            val a = layout.spots[l.from]; val b = layout.spots[l.to]
+            if (a != null && b != null) kotlin.math.abs(a.x - b.x) else null
+        }
+        assertTrue("longest sweep ${spans.max()}", spans.max() < 15f)
+        assertTrue("${spans.count { it > 5f }} long lines", spans.count { it > 5f } <= 12)
+    }
+
+    /** Brothers and sisters belong next to each other, not at opposite ends. */
+    @Test fun sistersStandTogether() {
+        val rita = layout.spots.getValue("rita").x
+        val zoya = layout.spots.getValue("zoya").x
+        assertTrue("rita $rita zoya $zoya", kotlin.math.abs(rita - zoya) < 3f)
+    }
 }

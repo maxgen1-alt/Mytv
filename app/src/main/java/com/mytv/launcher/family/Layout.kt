@@ -82,12 +82,17 @@ class Layout(private val tree: Tree) {
 
         val order = rows.keys.toList()                       // oldest first
         order.forEach(::pack)
+
+        var bestCost = cost(order)
+        var best = snapshot()
         repeat(ORDERING_PASSES) { pass ->
             val downwards = pass % 2 == 0
+            val useMedian = pass % 4 >= 2
             (if (downwards) order else order.asReversed()).forEach { row ->
                 val line = rows.getValue(row)
                 val key = line.associateWith { unit ->
-                    average(unit, downwards) ?: average(unit, !downwards) ?: middle(unit)
+                    anchor(unit, downwards, useMedian) ?: anchor(unit, !downwards, useMedian)
+                        ?: middle(unit)
                 }
                 val by = compareBy<Int>({ key.getValue(it) }, { it })
                 val left = line.filter { sideOf(it) < 0 }.sortedWith(by)
@@ -99,6 +104,47 @@ class Layout(private val tree: Tree) {
                 line += right
                 pack(row)
             }
+            val here = cost(order)
+            if (here < bestCost) { bestCost = here; best = snapshot() }
+        }
+
+        // Swapping neighbours is not enough: a sister stranded eight places
+        // away needs the whole journey at once, and every single step of it
+        // scores worse than staying put. So try every landing spot.
+        restore(best)
+        order.forEach(::pack)
+        repeat(SWAP_PASSES) {
+            var moved = false
+            order.forEach { row ->
+                val line = rows.getValue(row)
+                var i = 0
+                while (i < line.size) {
+                    val unit = line[i]
+                    if (unit != rootUnit) {
+                        val before = ArrayList(line)
+                        var landed = false
+                        for (j in line.indices) {
+                            if (j == i || line[j] == rootUnit) continue
+                            if (sideOf(line[j]) != sideOf(unit)) continue
+                            val trial = ArrayList(before)
+                            trial.removeAt(i)
+                            trial.add(j, unit)
+                            line.clear(); line += trial
+                            pack(row)
+                            val here = cost(order)
+                            if (here < bestCost - 1e-4f) {
+                                bestCost = here; moved = true; landed = true
+                                break
+                            }
+                            line.clear(); line += before
+                            pack(row)
+                        }
+                        if (landed) { i = 0; continue }
+                    }
+                    i++
+                }
+            }
+            if (!moved) return@repeat
         }
         repeat(NUDGE_PASSES) { pass ->
             (if (pass % 2 == 0) order else order.asReversed()).forEach(::nudge)
@@ -139,6 +185,67 @@ class Layout(private val tree: Tree) {
     private fun childUnits(unit: Int) = units[unit].members
         .flatMap { id -> tree[id]?.let(tree::children).orEmpty() }
         .mapNotNull { unitOf[it.id] }.distinct()
+
+
+    private fun snapshot(): Map<Int, List<Int>> = rows.mapValues { it.value.toList() }
+
+    private fun restore(snap: Map<Int, List<Int>>) {
+        snap.forEach { (row, line) ->
+            rows.getValue(row).let { it.clear(); it += line }
+        }
+    }
+
+    /** How many parent lines cross each other, counted on the orderings alone. */
+    private fun crossingsBetween(older: Int, younger: Int): Int {
+        val above = rows.getValue(older).withIndex().associate { (i, u) -> u to i }
+        val below = rows.getValue(younger)
+        val edges = ArrayList<Pair<Int, Int>>()
+        below.forEachIndexed { i, unit ->
+            parentUnits(unit).forEach { p -> above[p]?.let { edges += it to i } }
+        }
+        var count = 0
+        for (i in edges.indices) for (j in i + 1 until edges.size) {
+            val (ai, bi) = edges[i]
+            val (aj, bj) = edges[j]
+            if ((ai - aj) * (bi - bj) < 0) count++
+        }
+        return count
+    }
+
+    /**
+     * How far apart a set of brothers and sisters is spread. This is what
+     * actually makes a tree look woven: two sisters at opposite ends of a row
+     * drag two long lines out of the same parents and across everything between.
+     */
+    private fun siblingSpread(): Float {
+        var out = 0f
+        units.indices.forEach { unit ->
+            val kids = childUnits(unit).filter { x.containsKey(it) }.map(::middle)
+            if (kids.size > 1) {
+                out += (kids.max() - kids.min()) - SIDE_BY_SIDE * (kids.size - 1)
+            }
+        }
+        return out
+    }
+
+    /**
+     * A tree reads badly for two reasons: lines that cross, and families torn
+     * apart across the row. Score both, or fixing one wrecks the other.
+     */
+    private fun cost(order: List<Int>): Float {
+        var crossings = 0
+        for (i in 0 until order.size - 1) crossings += crossingsBetween(order[i], order[i + 1])
+        return crossings + SIBLING_WEIGHT * siblingSpread()
+    }
+
+    /** Where a unit wants to sit: the middle, or the midpoint, of its relatives. */
+    private fun anchor(unit: Int, children: Boolean, median: Boolean): Float? {
+        val near = (if (children) childUnits(unit) else parentUnits(unit))
+            .filter { x.containsKey(it) }.map(::middle)
+        if (near.isEmpty()) return null
+        if (!median) return near.average().toFloat()
+        return near.sorted()[near.size / 2]
+    }
 
     private fun middle(unit: Int) = x.getValue(unit) + units[unit].width / 2
 
@@ -206,7 +313,9 @@ class Layout(private val tree: Tree) {
         const val RIGHT = 1
         const val SIDE_BY_SIDE = 0.95f
         const val GAP = 0.5f
-        const val ORDERING_PASSES = 12
+        const val ORDERING_PASSES = 24
+        const val SWAP_PASSES = 8
+        const val SIBLING_WEIGHT = 0.8f
         const val NUDGE_PASSES = 40
         const val BIG = 1e9f
     }

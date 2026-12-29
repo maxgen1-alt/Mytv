@@ -30,7 +30,9 @@ OUT = os.path.join(REPO, "docs", "family.json")
 ROOT = "me"
 SIDE_BY_SIDE = 0.95
 GAP = 0.5
-ORDERING_PASSES = 12
+ORDERING_PASSES = 24
+SWAP_PASSES = 8
+SIBLING_WEIGHT = 0.8
 NUDGE_PASSES = 40
 
 YEAR = re.compile(r"\b(1[6-9]\d\d|20\d\d)\b")
@@ -184,22 +186,117 @@ def main():
         seen = [middle(o) for o in which if o in x]
         return sum(seen) / len(seen) if seen else None
 
+    # How many parent lines cross each other, counted on the orderings alone.
+    # This is what makes a tree look woven, so it is what we minimise.
+    def crossings_between(older, younger):
+        pa = {u: i for i, u in enumerate(rows[older])}
+        pb = {u: i for i, u in enumerate(rows[younger])}
+        es = [(pa[p], pb[u]) for u in rows[younger] for p in up_of[u] if p in pa]
+        c = 0
+        for i in range(len(es)):
+            ai, bi = es[i]
+            for j in range(i + 1, len(es)):
+                aj, bj = es[j]
+                if (ai - aj) * (bi - bj) < 0:
+                    c += 1
+        return c
+
+    def total_crossings():
+        return sum(crossings_between(order[i], order[i + 1]) for i in range(len(order) - 1))
+
+    def sibling_spread():
+        """How far apart a set of brothers and sisters is spread.
+
+        This is what actually makes a tree look woven. Two sisters at
+        opposite ends of a row drag two long lines out of the same parents
+        and across everything in between.
+        """
+        out = 0.0
+        for u in range(len(units)):
+            kids = [middle(k) for k in down_of[u] if k in x]
+            if len(kids) > 1:
+                out += max(kids) - min(kids) - SIDE_BY_SIDE * (len(kids) - 1)
+        return out
+
+    # A tree reads badly for two reasons: lines that cross, and families
+    # that get torn apart across the row. Score both.
+    def cost():
+        return total_crossings() + SIBLING_WEIGHT * sibling_spread()
+
+    def snapshot():
+        return {g: list(rows[g]) for g in rows}
+
+    def restore(snap):
+        for g in snap:
+            rows[g] = list(snap[g])
+
+    def reorder(g, key):
+        """Sort a row by key, keeping each family on its own side of the couple."""
+        left = sorted([u for u in rows[g] if unit_side(u) < 0], key=lambda u: (key[u], u))
+        right = sorted([u for u in rows[g] if unit_side(u) > 0], key=lambda u: (key[u], u))
+        has_root = root_unit in rows[g]
+        rows[g] = left + ([root_unit] if has_root else []) + right
+
     for g in order:
         pack(g)
+
+    best, best_cost = snapshot(), cost()
     for turn in range(ORDERING_PASSES):
         down = turn % 2 == 1
+        use_median = turn % 4 >= 2
         for g in (order if down else order[::-1]):
             key = {}
             for u in rows[g]:
-                a = average(u, down_of[u] if down else up_of[u])
-                if a is None:
-                    a = average(u, up_of[u] if down else down_of[u])
-                key[u] = a if a is not None else middle(u)
-            left = sorted([u for u in rows[g] if unit_side(u) < 0], key=lambda u: (key[u], u))
-            right = sorted([u for u in rows[g] if unit_side(u) > 0], key=lambda u: (key[u], u))
-            has_root = root_unit in rows[g]
-            rows[g] = left + ([root_unit] if has_root else []) + right
+                near = down_of[u] if down else up_of[u]
+                far = up_of[u] if down else down_of[u]
+                seen = [middle(o) for o in near if o in x] or [middle(o) for o in far if o in x]
+                if not seen:
+                    key[u] = middle(u)
+                elif use_median:
+                    seen.sort()
+                    key[u] = seen[len(seen) // 2]
+                else:
+                    key[u] = sum(seen) / len(seen)
+            reorder(g, key)
             pack(g)
+        here = cost()
+        if here < best_cost:
+            best, best_cost = snapshot(), here
+
+    # Then try swapping neighbours. Cheap, and it catches what the averages miss.
+    restore(best)
+    for g in order:
+        pack(g)
+    # Swapping neighbours is not enough: a sister stranded eight places away
+    # needs to travel the whole distance in one go, and every single step of
+    # that journey scores worse than staying put. So try every landing spot.
+    for _ in range(SWAP_PASSES):
+        moved = False
+        for g in order:
+            line = rows[g]
+            for i in range(len(line)):
+                u = line[i]
+                if u == root_unit:
+                    continue
+                spots_here = [j for j in range(len(line))
+                              if j != i and line[j] != root_unit
+                              and unit_side(line[j]) == unit_side(u)]
+                for j in spots_here:
+                    trial = list(line)
+                    trial.pop(i)
+                    trial.insert(j, u)
+                    rows[g] = trial
+                    pack(g)
+                    here = cost()
+                    if here < best_cost - 1e-9:
+                        best_cost, moved, line = here, True, trial
+                        break
+                    rows[g] = line
+                    pack(g)
+        if not moved:
+            break
+    for g in order:
+        pack(g)
     for turn in range(NUDGE_PASSES):
         for g in (order if turn % 2 else order[::-1]):
             line = rows[g]
