@@ -114,14 +114,19 @@ class LayoutTest {
                 if ((edges[i].first - edges[j].first) * (edges[i].second - edges[j].second) < 0) crossings++
             }
         }
-        assertTrue("$crossings crossings", crossings <= 70)
+        // The tree keeps growing, so a fixed count would fail on every new
+        // relative rather than on a real regression. Judge the weave per edge.
+        val edges = layout.lines.count { it.kind == Layout.Line.Kind.PARENT }
+        assertTrue("$crossings crossings over $edges edges",
+            crossings <= edges * 0.6f)
 
         val spans = layout.lines.filter { it.kind == Layout.Line.Kind.PARENT }.mapNotNull { l ->
             val a = layout.spots[l.from]; val b = layout.spots[l.to]
             if (a != null && b != null) kotlin.math.abs(a.x - b.x) else null
         }
         assertTrue("longest sweep ${spans.max()}", spans.max() < 15f)
-        assertTrue("${spans.count { it > 5f }} long lines", spans.count { it > 5f } <= 12)
+        assertTrue("${spans.count { it > 5f }} long lines over $edges edges",
+            spans.count { it > 5f } <= edges * 0.13f)
     }
 
     /** Brothers and sisters belong next to each other, not at opposite ends. */

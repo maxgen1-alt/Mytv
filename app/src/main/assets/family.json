@@ -459,7 +459,7 @@
    "facts": [
     "His Jewish name is Aron, and that is the name on his 1942 evacuation card.",
     "He carries his mother's surname, not his father's: she was born a Krivosheyeva.",
-    "His older brother Abram was born in 1933. The 1942 card says Vitebsk; Alik remembers Polotsk, seventy miles away."
+    "His older brother is Abram. The wartime card says Vitebsk; Alik remembers Polotsk, seventy miles away."
    ],
    "siblingsNamed": [
     "abram-k-br"
@@ -1138,7 +1138,74 @@
    "father": "rusovskiy",
    "mother": "yelena-rus",
    "facts": [
-    "Zhanna's brother."
+    "Zhanna's brother.",
+    "Married to Alena.",
+    "Jeff and Eddie's father."
+   ],
+   "spouses": [
+    "alena-rus"
+   ]
+  },
+  {
+   "id": "alena-rus",
+   "name": "Alena Rusovskaya",
+   "branch": "ROZENFELD",
+   "living": true,
+   "spouses": [
+    "garry-rus"
+   ],
+   "facts": [
+    "Married to Garry.",
+    "Jeff and Eddie's mother.",
+    "She also has a daughter, Margarita."
+   ]
+  },
+  {
+   "id": "jeff-rus",
+   "name": "Jeff Rusovskiy",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "garry-rus",
+   "mother": "alena-rus",
+   "siblingsNamed": [
+    "eddie-rus",
+    "margarita-fur"
+   ],
+   "facts": [
+    "Garry and Alena's son.",
+    "Eddie's brother."
+   ]
+  },
+  {
+   "id": "eddie-rus",
+   "name": "Eddie Rusovskiy",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "garry-rus",
+   "mother": "alena-rus",
+   "siblingsNamed": [
+    "jeff-rus",
+    "margarita-fur"
+   ],
+   "facts": [
+    "Garry and Alena's son.",
+    "Jeff's brother."
+   ]
+  },
+  {
+   "id": "margarita-fur",
+   "name": "Margarita Furman",
+   "branch": "ROZENFELD",
+   "living": true,
+   "mother": "alena-rus",
+   "siblingsNamed": [
+    "jeff-rus",
+    "eddie-rus"
+   ],
+   "facts": [
+    "Alena's daughter from an earlier marriage.",
+    "Jeff and Eddie's half-sister.",
+    "Furman is her own father's surname; nobody has given his first name."
    ]
   },
   {
@@ -1250,7 +1317,55 @@
    "place": "Dzygovka, Podolia",
    "facts": [
     "Daniil's sister.",
-    "Yad Vashem holds her survivor form: born 1933 in Dzygovka, in the Dzygovka ghetto, liberated March 1944."
+    "Yad Vashem holds her survivor form from Dzygovka.",
+    "She married Iosif Redko. They had two children, Aleksander and Zhanna."
+   ],
+   "spouses": [
+    "iosif-red"
+   ]
+  },
+  {
+   "id": "iosif-red",
+   "name": "Iosif Redko",
+   "branch": "ROZENFELD",
+   "living": true,
+   "spouses": [
+    "mariya-red"
+   ],
+   "facts": [
+    "Married to Mariya.",
+    "Aleksander and Zhanna's father."
+   ]
+  },
+  {
+   "id": "aleksandr-red",
+   "name": "Aleksander Redko",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "iosif-red",
+   "mother": "mariya-red",
+   "siblingsNamed": [
+    "zhanna-bas"
+   ],
+   "facts": [
+    "Mariya and Iosif's son.",
+    "Zhanna's brother."
+   ]
+  },
+  {
+   "id": "zhanna-bas",
+   "name": "Zhanna Baskin, née Redko",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "iosif-red",
+   "mother": "mariya-red",
+   "siblingsNamed": [
+    "aleksandr-red"
+   ],
+   "facts": [
+    "Mariya and Iosif's daughter.",
+    "Aleksander's sister.",
+    "Baskin is her married name."
    ]
   },
   {

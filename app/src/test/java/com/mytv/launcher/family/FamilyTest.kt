@@ -2,6 +2,7 @@ package com.mytv.launcher.family
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -113,5 +114,15 @@ class FamilyTest {
 
     @Test fun everyBranchNameIsOneWeKnow() {
         people.forEach { assertTrue(it.name, it.branch != Branch.OTHER) }
+    }
+
+    /** A birth year hidden in a sentence is still a birth year. */
+    @Test fun noBirthYearsForTheLiving() {
+        val birthYear = Regex("""born (in )?(1[89]\d\d|20[0-2]\d)""", RegexOption.IGNORE_CASE)
+        people.filter { it.living }.forEach { p ->
+            p.facts.forEach { f ->
+                assertFalse("${p.id} publishes a birth year: $f", birthYear.containsMatchIn(f))
+            }
+        }
     }
 }

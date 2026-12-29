@@ -313,8 +313,8 @@ class Layout(private val tree: Tree) {
         const val RIGHT = 1
         const val SIDE_BY_SIDE = 0.95f
         const val GAP = 0.5f
-        const val ORDERING_PASSES = 24
-        const val SWAP_PASSES = 8
+        const val ORDERING_PASSES = 30
+        const val SWAP_PASSES = 12
         const val SIBLING_WEIGHT = 0.8f
         const val NUDGE_PASSES = 40
         const val BIG = 1e9f
