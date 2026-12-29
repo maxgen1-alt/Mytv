@@ -1474,8 +1474,34 @@
    ],
    "facts": [
     "Mariya's brother, so Yelena's uncle.",
-    "Nothing is known beyond the name.",
-    "He appears in no Holocaust record under any spelling, which most likely means he came through the war alive."
+    "He had twin sons, Gary and Lenny."
+   ]
+  },
+  {
+   "id": "gary-lom",
+   "name": "Gary Lomanets",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "simon-lom",
+   "siblingsNamed": [
+    "lenny-lom"
+   ],
+   "facts": [
+    "Simon's son.",
+    "Lenny's twin."
+   ]
+  },
+  {
+   "id": "lenny-lom",
+   "name": "Lenny Lomanets",
+   "branch": "ROZENFELD",
+   "father": "simon-lom",
+   "siblingsNamed": [
+    "gary-lom"
+   ],
+   "facts": [
+    "Simon's son.",
+    "Gary's twin. He has passed away."
    ]
   }
  ]
