@@ -177,6 +177,8 @@ object Family {
         "tsetsilia" to R.drawable.fam_tsetsilia,
         "volf" to R.drawable.fam_volf,
         "zosya" to R.drawable.fam_zosya,
+        "yakov" to R.drawable.fam_yakov,
+        "yana" to R.drawable.fam_yana,
         "yelena" to R.drawable.fam_yelena,
         "ilya" to R.drawable.fam_ilya,
         "luca" to R.drawable.fam_luca,
