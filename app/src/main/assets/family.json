@@ -18,7 +18,9 @@
     "The person this whole tree is built out from.",
     "Married Angelica on 29 August 2026.",
     "First of the line born outside Odessa."
-   ]
+   ],
+   "photo": "max",
+   "photoShared": true
   },
   {
    "id": "angelica",
@@ -34,7 +36,9 @@
    "facts": [
     "Married Maximilian on 29 August 2026.",
     "The youngest of three."
-   ]
+   ],
+   "photo": "angelica",
+   "photoShared": true
   },
   {
    "id": "maksim-r",
@@ -48,7 +52,9 @@
    ],
    "facts": [
     "Angelica's brother."
-   ]
+   ],
+   "photo": "maksim",
+   "photoShared": true
   },
   {
    "id": "anna-s",
@@ -60,7 +66,9 @@
    ],
    "facts": [
     "Married to Maksim."
-   ]
+   ],
+   "photo": "anna_stan",
+   "photoShared": true
   },
   {
    "id": "bratislav-r",
@@ -94,7 +102,9 @@
    "branch": "ROZENFELD",
    "living": true,
    "father": "maksim-r",
-   "mother": "anna-s"
+   "mother": "anna-s",
+   "photo": "dylan",
+   "photoShared": true
   },
   {
    "id": "landyn-r",
@@ -102,7 +112,9 @@
    "branch": "ROZENFELD",
    "living": true,
    "father": "maksim-r",
-   "mother": "anna-s"
+   "mother": "anna-s",
+   "photo": "landyn",
+   "photoShared": true
   },
   {
    "id": "leighton-r",
@@ -126,7 +138,9 @@
    "branch": "ROZENFELD",
    "living": true,
    "father": "bratislav-r",
-   "mother": "amanda-p"
+   "mother": "amanda-p",
+   "photo": "lennox",
+   "photoShared": true
   },
   {
    "id": "ilya-r",
@@ -146,7 +160,9 @@
     "He has a sister, Lora."
    ],
    "father": "yakov-r",
-   "mother": "yana-r"
+   "mother": "yana-r",
+   "photo": "ilya",
+   "photoShared": true
   },
   {
    "id": "lora-r",
@@ -176,7 +192,9 @@
     "Angelica's mother.",
     "Born Rusovskaya in Evpatoria.",
     "She left the USSR and reached America in February 1991."
-   ]
+   ],
+   "photo": "zhanna",
+   "photoShared": true
   },
   {
    "id": "yelena-rus",
@@ -239,7 +257,9 @@
    "facts": [
     "Born in Odessa.",
     "Came to the United States in 1991."
-   ]
+   ],
+   "photo": "slava",
+   "photoShared": true
   },
   {
    "id": "valentina",
@@ -256,7 +276,9 @@
     "Born in Odessa.",
     "Came to the United States in 1991.",
     "Her sister is Anna."
-   ]
+   ],
+   "photo": "valya",
+   "photoShared": true
   },
   {
    "id": "anna-alek",
@@ -317,7 +339,9 @@
    "branch": "ALEKSEYEV",
    "living": true,
    "father": "eugene-idel",
-   "mother": "liza-idel"
+   "mother": "liza-idel",
+   "photo": "luca",
+   "photoShared": true
   },
   {
    "id": "ryan-idel",
@@ -434,7 +458,9 @@
    "siblingsNamed": [
     "abram-k-br"
    ],
-   "living": true
+   "living": true,
+   "photo": "alik",
+   "photoShared": true
   },
   {
    "id": "alla",
@@ -451,7 +477,9 @@
     "Her sister is Gerta.",
     "Most of what this tree knows about the Vinograd and Kalinsky families came from her."
    ],
-   "living": true
+   "living": true,
+   "photo": "alla",
+   "photoShared": true
   },
   {
    "id": "abram",
