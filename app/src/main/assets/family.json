@@ -366,7 +366,9 @@
    ],
    "facts": [
     "Maximilian's cousin."
-   ]
+   ],
+   "photo": "kirill",
+   "photoShared": true
   },
   {
    "id": "farah-alek",
@@ -390,7 +392,9 @@
    ],
    "facts": [
     "Married to Kirill."
-   ]
+   ],
+   "photo": "sophia",
+   "photoShared": true
   },
   {
    "id": "aiden-alek",

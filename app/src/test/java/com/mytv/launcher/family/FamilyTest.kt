@@ -108,7 +108,7 @@ class FamilyTest {
         // A living person gets a face only where Max named that photograph.
         people.filter { it.photo != null && it.living }
             .forEach { assertTrue("${it.id} is living and unapproved", it.photoShared) }
-        assertEquals(31, people.count { it.photo != null })
+        assertEquals(33, people.count { it.photo != null })
     }
 
     @Test fun everyBranchNameIsOneWeKnow() {
