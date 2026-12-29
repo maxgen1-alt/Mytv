@@ -182,6 +182,7 @@ object Family {
         "yana" to R.drawable.fam_yana,
         "yelena" to R.drawable.fam_yelena,
         "ilya" to R.drawable.fam_ilya,
+        "lora" to R.drawable.fam_lora,
         "luca" to R.drawable.fam_luca,
         "angelica" to R.drawable.fam_angelica,
         "anna_stan" to R.drawable.fam_anna_stan,
