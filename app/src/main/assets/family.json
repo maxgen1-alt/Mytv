@@ -1179,7 +1179,10 @@
     "She married twice. Yelena and Vladimir are hers by Grigory, and Alla by a Dunayevsky she married first.",
     "Her parents were Sander and Pasha Shayevna Lomanets. Both names are Jewish rather than Ukrainian."
    ],
-   "mother": "pasha-lom"
+   "mother": "pasha-lom",
+   "siblingsNamed": [
+    "simon-lom"
+   ]
   },
   {
    "id": "mark-bl",
@@ -1197,7 +1200,8 @@
    "facts": [
     "Yelena's mother's father.",
     "The family calls him Sander, the Yiddish form of Aleksandr, which is what stands behind his daughter's patronymic.",
-    "Sander is a Jewish name, not a Ukrainian one. It is the first real sign that the Lomanets side was a Jewish family."
+    "Sander is a Jewish name, not a Ukrainian one. It is the first real sign that the Lomanets side was a Jewish family.",
+    "His son Simon and his daughter Mariya are the two children we know of."
    ],
    "spouses": [
     "pasha-lom"
@@ -1277,6 +1281,21 @@
     "Pasha's father, known only from her patronymic.",
     "Shaya is the Yiddish form of Yeshaya, Isaiah.",
     "His surname is unknown, because Lomanets came to Pasha by marriage."
+   ]
+  },
+  {
+   "id": "simon-lom",
+   "name": "Simon Lomanets",
+   "branch": "ROZENFELD",
+   "father": "aleksandr-lom",
+   "mother": "pasha-lom",
+   "siblingsNamed": [
+    "mariya-lom"
+   ],
+   "facts": [
+    "Mariya's brother, so Yelena's uncle.",
+    "Nothing is known beyond the name.",
+    "He appears in no Holocaust record under any spelling, which most likely means he came through the war alive."
    ]
   }
  ]
