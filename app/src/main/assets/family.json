@@ -192,6 +192,7 @@
     "Lives with Zhanna and Ilya in New York."
    ],
    "siblingsNamed": [
+    "alla-dun",
     "vladik-b"
    ],
    "father": "grigory-bl",
@@ -1162,13 +1163,15 @@
    "branch": "ROZENFELD",
    "place": "Kremenchuk",
    "spouses": [
-    "grigory-bl"
+    "grigory-bl",
+    "dunayevsky"
    ],
    "father": "aleksandr-lom",
    "facts": [
     "Yelena's mother.",
     "Lomanets is a Ukrainian surname and appears nowhere in Yad Vashem.",
-    "Buried in Chernivtsi."
+    "Buried in Chernivtsi.",
+    "She married twice. Yelena and Vladimir are hers by Grigory, and Alla by a Dunayevsky she married first."
    ]
   },
   {
@@ -1186,6 +1189,43 @@
    "branch": "ROZENFELD",
    "facts": [
     "Mariya's father, named by her patronymic Aleksandrovna."
+   ]
+  },
+  {
+   "id": "dunayevsky",
+   "name": "Mr Dunayevsky",
+   "branch": "ROZENFELD",
+   "spouses": [
+    "mariya-lom"
+   ],
+   "facts": [
+    "Alla's father, and Mariya Lomanets's first husband, before Grigory Bluvshteyn.",
+    "Nobody has given his first name. He is here because his daughter carries his surname."
+   ]
+  },
+  {
+   "id": "alla-dun",
+   "name": "Alla Pogrebinskaya, née Dunayevskaya",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "dunayevsky",
+   "mother": "mariya-lom",
+   "siblingsNamed": [
+    "yelena-rus"
+   ],
+   "facts": [
+    "Yelena's half-sister. They share their mother and not their father.",
+    "Her father was their mother's first husband, so she is the eldest of the three."
+   ]
+  },
+  {
+   "id": "misha-pog",
+   "name": "Misha Pogrebinskiy",
+   "branch": "ROZENFELD",
+   "living": true,
+   "mother": "alla-dun",
+   "facts": [
+    "Alla's son."
    ]
   }
  ]
