@@ -1,0 +1,314 @@
+#!/usr/bin/env python3
+"""Builds the shareable web version of the family tree.
+
+Reads the one source of truth, app/src/main/assets/family.json, works out
+where everybody sits using the same rules as the TV app's Layout.kt, strips
+living people back to what is safe to put on a page other people will open,
+and writes docs/family.json for docs/index.html to draw.
+
+Run it after any change to family.json:
+
+    python3 tools/build_site.py
+
+Living people are the point of the stripping step. On a page that gets shared
+around a family they keep their name, where they are from and how they are
+related, and lose anything dated: birth years, marriage dates, arrival dates.
+If a fact about a living person mentions a year or a month, it does not go on
+the site. Nothing here ever carries a document or case number.
+"""
+
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+SOURCE = os.path.join(REPO, "app", "src", "main", "assets", "family.json")
+OUT = os.path.join(REPO, "docs", "family.json")
+
+ROOT = "me"
+SIDE_BY_SIDE = 0.95
+GAP = 0.5
+ORDERING_PASSES = 12
+NUDGE_PASSES = 40
+
+YEAR = re.compile(r"\b(1[6-9]\d\d|20\d\d)\b")
+MONTH = re.compile(
+    r"\b(january|february|march|april|may|june|july|august|september|october|november|december)\b",
+    re.I,
+)
+
+
+def dated(text):
+    """Would this sentence tell a stranger when something happened?"""
+    return bool(YEAR.search(text) or MONTH.search(text))
+
+
+def main():
+    data = json.load(open(SOURCE, encoding="utf-8"))
+    people = data["people"]
+    by_id = {p["id"]: p for p in people}
+
+    def parents(i):
+        p = by_id[i]
+        return [x for x in (p.get("father"), p.get("mother")) if x in by_id]
+
+    def children(i):
+        return [q["id"] for q in people if q.get("father") == i or q.get("mother") == i]
+
+    def partners(i):
+        return [s for s in by_id[i].get("spouses", []) if s in by_id]
+
+    def siblings(i):
+        p = by_id[i]
+        named = [s for s in p.get("siblingsNamed", []) if s in by_id]
+        shared = [
+            q["id"] for q in people
+            if q["id"] != i and (
+                (p.get("father") and q.get("father") == p.get("father")) or
+                (p.get("mother") and q.get("mother") == p.get("mother"))
+            )
+        ]
+        return list(dict.fromkeys(shared + named))
+
+    # Generations, counted back from Maximilian, exactly as the app does it.
+    gen = {ROOT: 0}
+    level, depth = [ROOT], 0
+    while level and depth < 12:
+        for i in level:
+            for j in partners(i) + siblings(i):
+                gen.setdefault(j, depth)
+        wide = list(dict.fromkeys(level + [s for i in level for s in partners(i)]))
+        up = [j for i in wide for j in parents(i) if j not in gen]
+        depth += 1
+        for j in up:
+            gen[j] = depth
+        level = up
+    for _ in range(12):
+        for q in people:
+            if q["id"] in gen:
+                continue
+            above = [gen[x] for x in parents(q["id"]) if x in gen]
+            if above:
+                gen[q["id"]] = above[0] - 1
+        for q in people:
+            if q["id"] in gen:
+                continue
+            below = [gen[k] for k in children(q["id"]) if k in gen]
+            if below:
+                gen[q["id"]] = below[0] + 1
+        for q in people:
+            if q["id"] in gen:
+                continue
+            beside = [
+                gen[x] for x in
+                q.get("spouses", []) + q.get("siblingsNamed", []) + q.get("relatives", [])
+                if x in gen
+            ]
+            if beside:
+                gen[q["id"]] = beside[0]
+    for q in people:
+        gen.setdefault(q["id"], 0)
+
+    # Couples sit together and move together.
+    unit, units = {}, []
+    for p in people:
+        i = p["id"]
+        if i in unit:
+            continue
+        mate = [s for s in partners(i) if s not in unit][:1]
+        members = [i] + mate
+        units.append(members)
+        for m in members:
+            unit[m] = len(units) - 1
+
+    # Which family someone belongs to: walk out from Maximilian and from
+    # Angelica at once, and whoever reaches a person first claims them. His
+    # side goes left of the middle, hers right.
+    mate = next((s for s in partners(ROOT)), None)
+    side = {ROOT: -1}
+    if mate:
+        side[mate] = 1
+    queue = [ROOT] + ([mate] if mate else [])
+    while queue:
+        here = queue.pop(0)
+        near = (parents(here) + children(here) + partners(here) + siblings(here) +
+                [r for r in by_id[here].get("relatives", []) if r in by_id])
+        for q in near:
+            if q not in side:
+                side[q] = side[here]
+                queue.append(q)
+    for p in people:
+        side.setdefault(p["id"], -1)
+
+    root_unit = unit[ROOT]
+    width = {u: 1.0 + SIDE_BY_SIDE * (len(m) - 1) for u, m in enumerate(units)}
+
+    def unit_side(u):
+        if u == root_unit:
+            return 0
+        return 1 if sum(side[m] for m in units[u]) > 0 else -1
+
+    rows = {}
+    for u, members in enumerate(units):
+        rows.setdefault(max(gen[m] for m in members), []).append(u)
+    order = sorted(rows, reverse=True)          # oldest generation first
+    up_of = {u: list(dict.fromkeys([unit[x] for m in units[u] for x in parents(m)]))
+             for u in range(len(units))}
+    down_of = {u: list(dict.fromkeys([unit[k] for m in units[u] for k in children(m)]))
+               for u in range(len(units))}
+    x = {}
+
+    def pack(g):
+        line = rows[g]
+        left = [u for u in line if unit_side(u) < 0]
+        right = [u for u in line if unit_side(u) > 0]
+        has_root = root_unit in line
+        if has_root:
+            x[root_unit] = -width[root_unit] / 2
+        cursor = x[root_unit] - GAP if has_root else -GAP / 2
+        for u in reversed(left):
+            x[u] = cursor - width[u]
+            cursor = x[u] - GAP
+        cursor = x[root_unit] + width[root_unit] + GAP if has_root else GAP / 2
+        for u in right:
+            x[u] = cursor
+            cursor += width[u] + GAP
+        rows[g] = left + ([root_unit] if has_root else []) + right
+
+    def middle(u):
+        return x[u] + width[u] / 2
+
+    def average(u, which):
+        seen = [middle(o) for o in which if o in x]
+        return sum(seen) / len(seen) if seen else None
+
+    for g in order:
+        pack(g)
+    for turn in range(ORDERING_PASSES):
+        down = turn % 2 == 1
+        for g in (order if down else order[::-1]):
+            key = {}
+            for u in rows[g]:
+                a = average(u, down_of[u] if down else up_of[u])
+                if a is None:
+                    a = average(u, up_of[u] if down else down_of[u])
+                key[u] = a if a is not None else middle(u)
+            left = sorted([u for u in rows[g] if unit_side(u) < 0], key=lambda u: (key[u], u))
+            right = sorted([u for u in rows[g] if unit_side(u) > 0], key=lambda u: (key[u], u))
+            has_root = root_unit in rows[g]
+            rows[g] = left + ([root_unit] if has_root else []) + right
+            pack(g)
+    for turn in range(NUDGE_PASSES):
+        for g in (order if turn % 2 else order[::-1]):
+            line = rows[g]
+            for i, u in enumerate(line):
+                if u == root_unit:
+                    continue
+                want = average(u, up_of[u] + down_of[u])
+                if want is None:
+                    continue
+                low = x[line[i - 1]] + width[line[i - 1]] + GAP if i > 0 else -1e9
+                high = x[line[i + 1]] - GAP - width[u] if i < len(line) - 1 else 1e9
+                if unit_side(u) < 0:
+                    high = min(high, -GAP / 2 - width[u])
+                else:
+                    low = max(low, GAP / 2)
+                if low <= high:
+                    x[u] = min(max(want - width[u] / 2, low), high)
+
+    shift = min(x.values())
+    for u in x:
+        x[u] -= shift
+    row_of = {g: i for i, g in enumerate(order)}
+
+    spots = {}
+    for u, members in enumerate(units):
+        for k, m in enumerate(members):
+            spots[m] = (round(x[u] + k * SIDE_BY_SIDE, 3), row_of[max(gen[n] for n in members)])
+
+    # What actually goes on the page.
+    held_back = []
+    out_people = []
+    for p in people:
+        i = p["id"]
+        at = spots.get(i)
+        if at is None:
+            continue
+        living = bool(p.get("living"))
+        facts = list(p.get("facts") or [])
+        years = p.get("years", "")
+        if living:
+            if years:
+                held_back.append(f"{p['name']}: years")
+            years = ""
+            keep = [f for f in facts if not dated(f)]
+            for f in facts:
+                if dated(f):
+                    held_back.append(f"{p['name']}: \"{f[:60]}\"")
+            facts = keep
+        out_people.append({
+            "id": i,
+            "name": p["name"],
+            "branch": p.get("branch", "OTHER"),
+            "living": living,
+            "years": years,
+            "place": p.get("place", ""),
+            "facts": facts,
+            "father": p.get("father"),
+            "mother": p.get("mother"),
+            "spouses": [s for s in p.get("spouses", []) if s in by_id],
+            "siblings": siblings(i),
+            "x": at[0],
+            "row": at[1],
+            "back": len(ancestors(i, parents)),
+        })
+
+    lines = []
+    for p in people:
+        i = p["id"]
+        if i not in spots:
+            continue
+        for q in parents(i):
+            lines.append({"from": q, "to": i, "kind": "parent"})
+        for q in partners(i):
+            if q in spots and i < q:
+                lines.append({"from": i, "to": q, "kind": "couple"})
+        for q in by_id[i].get("relatives", []):
+            if q in spots and i < q:
+                lines.append({"from": i, "to": q, "kind": "relative"})
+
+    site = {
+        "updated": data.get("updated", ""),
+        "columns": round(max(v[0] for v in spots.values()) + 1, 3),
+        "rows": len(order),
+        "people": out_people,
+        "lines": lines,
+    }
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w", encoding="utf-8") as f:
+        json.dump(site, f, ensure_ascii=False, separators=(",", ":"))
+
+    print(f"{len(out_people)} people, {len(lines)} links, "
+          f"{site['columns']} columns, {site['rows']} rows -> docs/family.json")
+    print(f"{sum(1 for p in out_people if p['living'])} living, kept to name, place and relations")
+    if held_back:
+        print("held back from the shared page:")
+        for h in held_back:
+            print("  -", h)
+    return 0
+
+
+def ancestors(i, parents):
+    found, todo = set(), list(parents(i))
+    while todo:
+        up = todo.pop()
+        if up not in found:
+            found.add(up)
+            todo += parents(up)
+    return found
+
+
+if __name__ == "__main__":
+    sys.exit(main())

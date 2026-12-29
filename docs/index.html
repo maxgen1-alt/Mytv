@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="robots" content="noindex, nofollow">
+<title>The family</title>
+<style>
+  :root{
+    --bg:#0b0c0f; --ink:#f3f4f7; --soft:#9aa0ad; --line:#23252c;
+    --GENDLER:#f0b429; --GENDLER-lit:#ffe08a;
+    --MORDKOVICH:#5fd38a; --MORDKOVICH-lit:#aef5c8;
+    --KRIVOSHEYEV:#4fa8f5; --KRIVOSHEYEV-lit:#9fd6ff;
+    --VINOGRADOV:#ff7a8a; --VINOGRADOV-lit:#ffb9c2;
+    --ROZENFELD:#b06bf5; --ROZENFELD-lit:#d9b4ff;
+    --ALEKSEYEV:#2fd4c8; --ALEKSEYEV-lit:#9bf2ec;
+    --OTHER:#c8cbd6; --OTHER-lit:#edeff5;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+    overscroll-behavior:none}
+  #stage{position:fixed;inset:0;touch-action:none;cursor:grab}
+  #stage.dragging{cursor:grabbing}
+  svg{width:100%;height:100%;display:block}
+  .node{cursor:pointer}
+  .node circle{transition:stroke-width .18s ease,opacity .25s ease}
+  .node text{font-size:11px;text-anchor:middle;fill:#cfd2da;
+    paint-order:stroke;stroke:rgba(8,9,12,.85);stroke-width:3px;pointer-events:none}
+  .node.kin text{fill:#fff;font-weight:600}
+  .node.faded{opacity:.22}
+  .spark{pointer-events:none}
+
+  header{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;gap:12px;
+    align-items:center;padding:12px 16px;
+    background:linear-gradient(#0b0c0fee,#0b0c0f00);pointer-events:none}
+  header > *{pointer-events:auto}
+  h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
+  .count{color:var(--soft);font-size:12px}
+  #find{flex:1;max-width:260px;margin-left:auto;background:#16181d;border:1px solid var(--line);
+    color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;outline:none}
+  #find:focus{border-color:#3a3d47}
+  #hits{position:fixed;top:54px;right:16px;z-index:6;width:260px;max-height:50vh;overflow:auto;
+    background:#14161b;border:1px solid var(--line);border-radius:14px;display:none}
+  #hits button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);
+    padding:9px 13px;font-size:14px;cursor:pointer}
+  #hits button:hover{background:#1d2027}
+
+  #card{position:fixed;z-index:7;right:16px;top:60px;width:340px;max-height:calc(100vh - 80px);
+    overflow:auto;background:#101216f2;border:1px solid var(--line);border-radius:18px;
+    padding:18px;display:none;backdrop-filter:blur(8px)}
+  #card.on{display:block;animation:rise .28s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1}}
+  #card h2{margin:0;font-size:19px;line-height:1.25}
+  #card .sub{margin-top:4px;font-size:13px}
+  #card .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:7px;
+    padding:2px 8px;margin-top:9px}
+  #card ul{margin:13px 0 0;padding-left:17px}
+  #card li{margin-bottom:7px;font-size:14px;color:#dadce2}
+  #card .rel{margin-top:12px;font-size:13px;color:var(--soft)}
+  #card .rel b{color:#cfd2da;font-weight:600}
+  #card .rel a{color:#cfd2da;text-decoration:none;border-bottom:1px dotted #555}
+  #shut{position:absolute;top:12px;right:14px;background:none;border:0;color:var(--soft);
+    font-size:20px;cursor:pointer;line-height:1}
+  footer{position:fixed;left:16px;bottom:12px;z-index:5;color:var(--soft);font-size:11px;
+    max-width:60vw}
+  .keys{position:fixed;right:16px;bottom:12px;z-index:5;display:flex;gap:6px;flex-wrap:wrap;
+    justify-content:flex-end;max-width:60vw}
+  .keys span{font-size:10px;border-radius:6px;padding:2px 7px;background:#15171c;
+    border:1px solid var(--line)}
+  @media (max-width:760px){
+    #card{right:8px;left:8px;width:auto;top:auto;bottom:8px;max-height:58vh}
+    #find{max-width:150px}
+    #hits{right:8px;width:200px}
+    footer{max-width:calc(100% - 32px);bottom:auto;top:66px;font-size:10px;opacity:.75}
+    header{padding-bottom:6px}
+    .keys{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="stage"><svg id="sheet"><g id="world"></g></svg></div>
+
+<header>
+  <div>
+    <h1>The family</h1>
+    <div class="count" id="count"></div>
+  </div>
+  <input id="find" placeholder="Find a name" autocomplete="off" spellcheck="false">
+</header>
+<div id="hits"></div>
+
+<div id="card">
+  <button id="shut" aria-label="Close">&times;</button>
+  <h2 id="c-name"></h2>
+  <div class="sub" id="c-sub"></div>
+  <span class="tag" id="c-tag"></span>
+  <ul id="c-facts"></ul>
+  <div class="rel" id="c-rel"></div>
+</div>
+
+<footer>
+  Drag to move, pinch or scroll to zoom, tap anybody.
+  Living people are names only, with no dates.
+</footer>
+<div class="keys" id="legend"></div>
+
+<script>
+const COL = 86, ROW = 122, R = 20;
+const stage = document.getElementById('stage');
+const sheet = document.getElementById('sheet');
+const world = document.getElementById('world');
+let data = null, by = {}, picked = null, kin = new Set();
+let view = {x:0, y:0, k:1};
+
+const hue   = b => getComputedStyle(document.documentElement).getPropertyValue('--'+b).trim() || '#c8cbd6';
+const lit   = b => getComputedStyle(document.documentElement).getPropertyValue('--'+b+'-lit').trim() || '#edeff5';
+const cx    = p => (p.x + 0.5) * COL;
+const cy    = p => p.row * ROW + R + 8;
+const short = n => n.split(' (')[0].split(',')[0];
+const first = n => short(n).split(' ')[0];
+
+fetch('family.json?v=' + Date.now()).then(r => r.json()).then(d => {
+  data = d;
+  d.people.forEach(p => by[p.id] = p);
+  // The date wraps onto a second line on a phone and collides with the hint.
+  const roomy = window.innerWidth >= 760;
+  document.getElementById('count').textContent =
+    d.people.length + ' people  ·  ' + d.rows + ' generations' +
+    (d.updated && roomy ? '  ·  updated ' + d.updated : '');
+  draw();
+  legend();
+  fit();
+}).catch(e => {
+  document.getElementById('count').textContent = 'Could not load the family.';
+  console.error(e);
+});
+
+function ancestorsOf(id){
+  const found = new Set(), todo = [id];
+  while (todo.length){
+    const p = by[todo.pop()];
+    if (!p) continue;
+    [p.father, p.mother].forEach(q => { if (q && by[q] && !found.has(q)){ found.add(q); todo.push(q); } });
+  }
+  return found;
+}
+
+function draw(){
+  const ns = 'http://www.w3.org/2000/svg';
+  const mk = (t, a) => { const e = document.createElementNS(ns, t);
+    for (const k in a) e.setAttribute(k, a[k]); return e; };
+  world.textContent = '';
+
+  const edges = mk('g', {id:'edges'});
+  data.lines.forEach(l => {
+    const a = by[l.from], b = by[l.to];
+    if (!a || !b) return;
+    const colour = hue(b.branch);
+    if (l.kind === 'parent'){
+      const x1 = cx(a), y1 = cy(a) + R, x2 = cx(b), y2 = cy(b) - R, my = (y1 + y2) / 2;
+      const d = `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`;
+      const glow = mk('path', {d, fill:'none', stroke:lit(b.branch), 'stroke-width':9,
+        opacity:0, class:'glow', 'data-from':l.from, 'data-to':l.to});
+      const path = mk('path', {d, fill:'none', stroke:colour, 'stroke-width':2.2, opacity:.42,
+        class:'edge', 'data-from':l.from, 'data-to':l.to});
+      edges.append(glow, path);
+    } else {
+      const line = mk('line', {x1:cx(a), y1:cy(a), x2:cx(b), y2:cy(b), stroke:colour,
+        'stroke-width': l.kind === 'couple' ? 3.2 : 1.8, opacity: l.kind === 'couple' ? .8 : .3,
+        class:'edge'});
+      if (l.kind === 'relative') line.setAttribute('stroke-dasharray', '6 7');
+      edges.appendChild(line);
+    }
+  });
+  world.appendChild(edges);
+
+  const nodes = mk('g', {id:'nodes'});
+  data.people.forEach(p => {
+    const g = mk('g', {class:'node', 'data-id':p.id, transform:`translate(${cx(p)},${cy(p)})`});
+    g.appendChild(mk('circle', {r:R, fill:hue(p.branch), 'fill-opacity':.22,
+      stroke:hue(p.branch), 'stroke-opacity':.55, 'stroke-width':2}));
+    const t = mk('text', {y:R + 14});
+    t.textContent = first(p.name);
+    g.appendChild(t);
+    nodes.appendChild(g);
+  });
+  world.appendChild(nodes);
+}
+
+function pick(id){
+  picked = id;
+  kin = ancestorsOf(id); kin.add(id);
+  document.querySelectorAll('.node').forEach(n => {
+    const mine = kin.has(n.dataset.id);
+    n.classList.toggle('kin', mine);
+    n.classList.toggle('faded', !mine);
+    const c = n.querySelector('circle');
+    const p = by[n.dataset.id];
+    c.setAttribute('stroke', mine ? lit(p.branch) : hue(p.branch));
+    c.setAttribute('stroke-width', n.dataset.id === id ? 4 : mine ? 3 : 2);
+    c.setAttribute('fill-opacity', mine ? .45 : .18);
+  });
+  document.querySelectorAll('.edge, .glow').forEach(e => {
+    const on = kin.has(e.dataset.from) && kin.has(e.dataset.to);
+    if (e.classList.contains('glow')) { e.setAttribute('opacity', on ? .2 : 0); return; }
+    if (!e.dataset.from) return;
+    e.setAttribute('opacity', on ? .95 : .12);
+    e.setAttribute('stroke-width', on ? 3 : 2.2);
+    if (on) e.setAttribute('stroke', lit(by[e.dataset.to].branch));
+  });
+  show(by[id]);
+}
+
+function clear(){
+  picked = null; kin = new Set();
+  document.querySelectorAll('.node').forEach(n => {
+    n.classList.remove('kin', 'faded');
+    const p = by[n.dataset.id], c = n.querySelector('circle');
+    c.setAttribute('stroke', hue(p.branch));
+    c.setAttribute('stroke-width', 2);
+    c.setAttribute('fill-opacity', .22);
+  });
+  document.querySelectorAll('.edge').forEach(e => {
+    if (!e.dataset.from) return;
+    e.setAttribute('opacity', .42);
+    e.setAttribute('stroke-width', 2.2);
+    e.setAttribute('stroke', hue(by[e.dataset.to].branch));
+  });
+  document.querySelectorAll('.glow').forEach(e => e.setAttribute('opacity', 0));
+  document.getElementById('card').classList.remove('on');
+}
+
+function show(p){
+  const card = document.getElementById('card');
+  document.getElementById('c-name').textContent = p.name;
+  const bits = [p.years, p.place].filter(Boolean).join('  ·  ');
+  const sub = document.getElementById('c-sub');
+  sub.textContent = bits; sub.style.color = lit(p.branch);
+  const tag = document.getElementById('c-tag');
+  tag.textContent = p.living ? 'Living · name only' : p.branch[0] + p.branch.slice(1).toLowerCase();
+  tag.style.background = hue(p.branch) + '2e';
+  tag.style.color = lit(p.branch);
+
+  const facts = document.getElementById('c-facts');
+  facts.textContent = '';
+  (p.facts || []).forEach(f => { const li = document.createElement('li');
+    li.textContent = f; facts.appendChild(li); });
+  if (!p.facts || !p.facts.length){
+    const li = document.createElement('li');
+    li.style.color = '#9aa0ad';
+    li.textContent = p.living ? 'Kept to a name here.' : 'Nothing more is known yet.';
+    facts.appendChild(li);
+  }
+
+  const rel = document.getElementById('c-rel');
+  rel.textContent = '';
+  const groups = [
+    ['Parents', [p.father, p.mother].filter(q => q && by[q])],
+    ['Married', p.spouses || []],
+    ['Brothers and sisters', p.siblings || []],
+    ['Children', data.people.filter(q => q.father === p.id || q.mother === p.id).map(q => q.id)],
+  ];
+  groups.forEach(([title, ids]) => {
+    if (!ids.length) return;
+    const row = document.createElement('div');
+    row.innerHTML = '<b>' + title + ':</b> ';
+    ids.forEach((q, i) => {
+      if (!by[q]) return;
+      const a = document.createElement('a');
+      a.href = '#'; a.textContent = short(by[q].name);
+      a.onclick = ev => { ev.preventDefault(); pick(q); centre(q); };
+      row.appendChild(a);
+      if (i < ids.length - 1) row.appendChild(document.createTextNode(', '));
+    });
+    rel.appendChild(row);
+  });
+  if (p.back) {
+    const d = document.createElement('div');
+    d.style.marginTop = '10px';
+    d.textContent = p.back + ' known before them, lit up on the tree.';
+    rel.appendChild(d);
+  }
+  card.classList.add('on');
+}
+
+function legend(){
+  const seen = [...new Set(data.people.map(p => p.branch))];
+  const box = document.getElementById('legend');
+  seen.forEach(b => {
+    const s = document.createElement('span');
+    s.textContent = b[0] + b.slice(1).toLowerCase();
+    s.style.color = lit(b);
+    s.style.borderColor = hue(b) + '55';
+    box.appendChild(s);
+  });
+}
+
+/* Moving around. */
+function apply(){ world.setAttribute('transform',
+  `translate(${view.x},${view.y}) scale(${view.k})`); }
+
+function fit(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  const cw = data.columns * COL, ch = data.rows * ROW + 40;
+  if (w < 760){
+    // The whole tree on a phone is forty columns of unreadable dots. Start
+    // on Maximilian and Angelica instead, close enough to read, and let
+    // people pinch out to see the shape of it.
+    view.k = 0.6;
+    const p = by['me'];
+    view.x = w * 0.42 - cx(p) * view.k;
+    view.y = h * 0.42 - cy(p) * view.k;
+  } else {
+    view.k = Math.max(0.12, Math.min(Math.min((w - 40) / cw, (h - 170) / ch), 1));
+    view.x = (w - cw * view.k) / 2;
+    view.y = (h - ch * view.k) / 2 + 10;
+  }
+  apply();
+}
+
+function centre(id){
+  const p = by[id]; if (!p) return;
+  const w = stage.clientWidth, h = stage.clientHeight;
+  view.k = Math.max(view.k, 0.75);
+  view.x = w * (w > 760 ? 0.36 : 0.5) - cx(p) * view.k;
+  view.y = h * 0.4 - cy(p) * view.k;
+  world.style.transition = 'transform .45s cubic-bezier(.2,.7,.3,1)';
+  apply();
+  setTimeout(() => world.style.transition = '', 480);
+}
+
+let drag = null;
+stage.addEventListener('pointerdown', e => {
+  if (e.target.closest && e.target.closest('#card, header, #hits')) return;
+  drag = {x:e.clientX, y:e.clientY, vx:view.x, vy:view.y, moved:false};
+  stage.setPointerCapture(e.pointerId);
+  stage.classList.add('dragging');
+});
+stage.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+  view.x = drag.vx + dx; view.y = drag.vy + dy;
+  apply();
+});
+stage.addEventListener('pointerup', e => {
+  // The stage captures the pointer so it can be dragged anywhere, which means
+  // taps never reach a person. Work out what is under the finger instead.
+  if (drag && !drag.moved){
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    const node = under && under.closest ? under.closest('.node') : null;
+    if (node) { pick(node.dataset.id); } else if (!under || !under.closest('#card, header, #hits')) { clear(); }
+  }
+  drag = null; stage.classList.remove('dragging');
+});
+stage.addEventListener('pointercancel', () => { drag = null; stage.classList.remove('dragging'); });
+
+stage.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0016));
+}, {passive:false});
+
+function zoomAt(px, py, by_){
+  const k = Math.max(0.1, Math.min(view.k * by_, 3));
+  const r = k / view.k;
+  view.x = px - (px - view.x) * r;
+  view.y = py - (py - view.y) * r;
+  view.k = k;
+  apply();
+}
+
+/* Pinch. */
+let pinch = null;
+stage.addEventListener('touchstart', e => {
+  if (e.touches.length === 2){
+    drag = null;
+    const [a, b] = e.touches;
+    pinch = {d:Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)};
+  }
+}, {passive:true});
+stage.addEventListener('touchmove', e => {
+  if (pinch && e.touches.length === 2){
+    e.preventDefault();
+    const [a, b] = e.touches;
+    const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    zoomAt((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2, d / pinch.d);
+    pinch.d = d;
+  }
+}, {passive:false});
+stage.addEventListener('touchend', () => { if (event.touches.length < 2) pinch = null; });
+
+/* Finding somebody. */
+const find = document.getElementById('find'), hits = document.getElementById('hits');
+find.addEventListener('input', () => {
+  const q = find.value.trim().toLowerCase();
+  hits.textContent = '';
+  if (q.length < 2){ hits.style.display = 'none'; return; }
+  const found = data.people.filter(p => p.name.toLowerCase().includes(q)).slice(0, 12);
+  if (!found.length){ hits.style.display = 'none'; return; }
+  found.forEach(p => {
+    const b = document.createElement('button');
+    b.textContent = short(p.name);
+    b.onclick = () => { pick(p.id); centre(p.id); hits.style.display = 'none'; find.blur(); };
+    hits.appendChild(b);
+  });
+  hits.style.display = 'block';
+});
+document.getElementById('shut').onclick = clear;
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ clear(); hits.style.display = 'none'; } });
+window.addEventListener('resize', () => { if (!picked) fit(); });
+</script>
+</body>
+</html>

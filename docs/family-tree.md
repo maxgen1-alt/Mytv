@@ -79,3 +79,26 @@ Only `id`, `name` and `branch` are needed. The rest can be left out.
 
 Names and relationships only, no dates. The children get names and parents
 and nothing else. Keep it that way.
+
+## The tree on the web
+
+`docs/index.html` is the shareable version, served by GitHub Pages. It draws
+the same tree as the TV from `docs/family.json`, which is generated, not
+edited by hand:
+
+    python3 tools/build_site.py
+
+That script reads `app/src/main/assets/family.json`, works out everybody's
+position with the same rules as `Layout.kt`, and writes `docs/family.json`.
+Run it after any change to the family, in the same commit, or the page goes
+stale while the TV moves on.
+
+It also decides what a living person is allowed to show on a page that gets
+passed around. They keep their name, where they are from and how they are
+related. They lose anything dated: birth years, marriage dates, arrival
+dates. A fact about a living person that mentions a year or a month is left
+out of the site, and the script prints what it held back so the decision is
+visible every time it runs.
+
+The page itself carries `noindex, nofollow`, so it is reachable by anyone
+holding the link but is not meant to be found by searching.
