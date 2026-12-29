@@ -184,6 +184,7 @@ object Family {
         "anna_stan" to R.drawable.fam_anna_stan,
         "maksim" to R.drawable.fam_maksim,
         "landyn" to R.drawable.fam_landyn,
+        "danil" to R.drawable.fam_danil,
         "dylan" to R.drawable.fam_dylan,
         "max" to R.drawable.fam_max,
         "lennox" to R.drawable.fam_lennox,
