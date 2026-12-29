@@ -174,12 +174,13 @@
    "place": "Evpatoria, Crimea",
    "facts": [
     "Angelica's mother.",
-    "From Evpatoria, in Crimea."
+    "Born Rusovskaya in Evpatoria.",
+    "She left the USSR and reached America in February 1991."
    ]
   },
   {
    "id": "yelena-rus",
-   "name": "Yelena Rusovskaya",
+   "name": "Yelena Rusovskaya, née Bluvshteyn",
    "branch": "ROZENFELD",
    "living": true,
    "spouses": [
@@ -187,26 +188,36 @@
    ],
    "facts": [
     "Zhanna's mother.",
-    "Lives with Zhanna and Ilya in New York.",
-    "Her brother was Vladimir Blustin, so she was most likely born a Blustin rather than a Rusovskaya. Nobody has actually said so yet."
+    "Born a Bluvshteyn in Kremenchuk in Poltava province, not in Crimea, and a year and a half old when the war reached it.",
+    "Lives with Zhanna and Ilya in New York."
    ],
    "siblingsNamed": [
     "vladik-b"
-   ]
+   ],
+   "father": "grigory-bl",
+   "mother": "mariya-lom",
+   "place": "Kremenchuk"
   },
   {
    "id": "rusovskiy",
-   "name": "Danil Rusovskiy",
+   "name": "Daniil Yakovlevich Rusovskiy",
    "branch": "ROZENFELD",
    "spouses": [
     "yelena-rus"
    ],
    "facts": [
-    "Zhanna's father.",
-    "Married to Yelena Rusovskaya.",
-    "He died in New York."
+    "Zhanna's father. Angelica's grandfather.",
+    "Born 17 June 1937 in the village of Dzygovka in Podolia, not in Crimea.",
+    "He was four when the Romanian administration listed his family among the Jews of Dzygovka in January 1943, and he came through the Dzygovka ghetto as a small child. The ghetto was liberated in March 1944.",
+    "Long afterwards he filled in a page at Yad Vashem for his uncle Azya, killed in action in 1943. That page is how we found this whole side of the family."
    ],
-   "place": "New York"
+   "place": "Dzygovka, Podolia",
+   "years": "1937 - died in New York",
+   "father": "yakov-rus",
+   "mother": "berta-g",
+   "siblingsNamed": [
+    "mariya-red"
+   ]
   },
   {
    "id": "vyacheslav",
@@ -977,9 +988,8 @@
   },
   {
    "id": "vladik-b",
-   "name": "Vladimir (Vladik) Blustin",
+   "name": "Vladimir Grigoryevich Bluvshteyn",
    "branch": "ROZENFELD",
-   "living": true,
    "spouses": [
     "bella-roz"
    ],
@@ -987,9 +997,12 @@
     "yelena-rus"
    ],
    "facts": [
-    "Yelena's brother. Vladik is the short form of Vladimir.",
-    "Two Blyushteins were murdered in Evpatoria in 1942, David and Rakhilya, both born in Lublin. The spelling is not his, though, and nothing ties them to this family yet."
-   ]
+    "Yelena's brother, born 3 March 1941.",
+    "The surname is Блувштейн, Bluvshteyn."
+   ],
+   "years": "b. 1941",
+   "father": "grigory-bl",
+   "mother": "mariya-lom"
   },
   {
    "id": "bella-roz",
@@ -1005,7 +1018,7 @@
   },
   {
    "id": "marat-b",
-   "name": "Marat Blustin",
+   "name": "Marat Bluvshteyn",
    "branch": "ROZENFELD",
    "living": true,
    "father": "vladik-b",
@@ -1024,6 +1037,155 @@
    "facts": [
     "Vladik and Bella's daughter.",
     "She carries her mother's surname rather than her father's."
+   ]
+  },
+  {
+   "id": "yakov-rus",
+   "name": "Yakov Moiseyevich Rusovskiy",
+   "branch": "ROZENFELD",
+   "years": "b. 1905",
+   "place": "Dzygovka, Podolia",
+   "spouses": [
+    "berta-g"
+   ],
+   "father": "moisey-rus",
+   "mother": "sheiva-rus",
+   "facts": [
+    "Daniil's father.",
+    "A hairdresser, like his brother Azya.",
+    "He appears on the Dzygovka register of January 1943 as Iasa, aged 35, a frizer, married to Basia.",
+    "He is buried in Staten Island, so he reached America in old age."
+   ]
+  },
+  {
+   "id": "berta-g",
+   "name": "Verta (Berta) Rusovskaya, née Garber",
+   "branch": "ROZENFELD",
+   "years": "1910 - 1984",
+   "place": "Dzygovka, Podolia",
+   "spouses": [
+    "yakov-rus"
+   ],
+   "father": "abram-garber",
+   "facts": [
+    "Daniil's mother.",
+    "Zhanna writes her name Verta. The wartime records call her Basia, and her daughter's survivor form Basya, which is the Yiddish name behind the Russian Berta.",
+    "She died in 1984 and is buried in Evpatoria."
+   ]
+  },
+  {
+   "id": "mariya-red",
+   "name": "Mariya Redko, née Rusovskaya",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "yakov-rus",
+   "mother": "berta-g",
+   "siblingsNamed": [
+    "rusovskiy"
+   ],
+   "place": "Dzygovka, Podolia",
+   "facts": [
+    "Daniil's sister.",
+    "Yad Vashem holds her survivor form: born 1933 in Dzygovka, in the Dzygovka ghetto, liberated March 1944."
+   ]
+  },
+  {
+   "id": "moisey-rus",
+   "name": "Moishe (Moisey) Rusovskiy",
+   "branch": "ROZENFELD",
+   "place": "Dzygovka, Podolia",
+   "spouses": [
+    "sheiva-rus"
+   ],
+   "facts": [
+    "Yakov's and Azya's father. Angelica's great-great-grandfather.",
+    "Named on the page Daniil wrote for Azya."
+   ]
+  },
+  {
+   "id": "sheiva-rus",
+   "name": "Sheiva Rusovskaya",
+   "branch": "ROZENFELD",
+   "place": "Dzygovka, Podolia",
+   "spouses": [
+    "moisey-rus"
+   ],
+   "facts": [
+    "Yakov's and Azya's mother.",
+    "Named on the page Daniil wrote for Azya."
+   ]
+  },
+  {
+   "id": "azya-rus",
+   "name": "Azya Rusovski",
+   "branch": "ROZENFELD",
+   "years": "1916 - 1943",
+   "place": "Dzygovka, Podolia",
+   "father": "moisey-rus",
+   "mother": "sheiva-rus",
+   "facts": [
+    "Yakov's brother, Daniil's uncle.",
+    "A hairdresser in Dzygovka.",
+    "He served in the Soviet army and was killed in action in 1943, aged 28.",
+    "Daniil submitted his page at Yad Vashem, naming himself as the nephew."
+   ]
+  },
+  {
+   "id": "abram-garber",
+   "name": "Abram Garber",
+   "branch": "ROZENFELD",
+   "place": "Dzygovka, Podolia",
+   "facts": [
+    "Verta's father, named by her patronymic Abramovna.",
+    "Three men born in Dzygovka name an Abram Garber as their father. They are probably her brothers, but nothing proves it."
+   ]
+  },
+  {
+   "id": "grigory-bl",
+   "name": "Grigory Markovich Bluvshteyn",
+   "branch": "ROZENFELD",
+   "place": "Kremenchuk",
+   "spouses": [
+    "mariya-lom"
+   ],
+   "father": "mark-bl",
+   "facts": [
+    "Yelena's father.",
+    "His patronymic names his own father Mark, which Kremenchuk records write as Mordko.",
+    "The one Bluvshteyn household Yad Vashem records in Kremenchuk is Mordko and Brayne, shot there in 1941 with their son Iosif. They may be his parents and brother. Nothing proves it yet.",
+    "Buried in Chernivtsi."
+   ]
+  },
+  {
+   "id": "mariya-lom",
+   "name": "Mariya Lomanets",
+   "branch": "ROZENFELD",
+   "place": "Kremenchuk",
+   "spouses": [
+    "grigory-bl"
+   ],
+   "father": "aleksandr-lom",
+   "facts": [
+    "Yelena's mother.",
+    "Lomanets is a Ukrainian surname and appears nowhere in Yad Vashem.",
+    "Buried in Chernivtsi."
+   ]
+  },
+  {
+   "id": "mark-bl",
+   "name": "Mark (Mordko) Bluvshteyn",
+   "branch": "ROZENFELD",
+   "place": "Kremenchuk",
+   "facts": [
+    "Grigory's father, named by his patronymic Markovich."
+   ]
+  },
+  {
+   "id": "aleksandr-lom",
+   "name": "Aleksandr Lomanets",
+   "branch": "ROZENFELD",
+   "facts": [
+    "Mariya's father, named by her patronymic Aleksandrovna."
    ]
   }
  ]

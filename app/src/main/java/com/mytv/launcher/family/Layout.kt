@@ -3,6 +3,10 @@ package com.mytv.launcher.family
 /**
  * Works out where everyone goes when the whole tree is drawn at once.
  *
+ * Maximilian and Angelica sit together at the middle, and the two families
+ * grow away from them: his up the left, hers up the right. Whoever each
+ * person is reached from first decides which side they belong to.
+ *
  * A row per generation, oldest at the top. Couples sit side by side as one
  * block, children hang under their parents. The hard part is the order within
  * a row: put people in the wrong order and the lines cross the whole screen.
@@ -29,6 +33,8 @@ class Layout(private val tree: Tree) {
 
     private val units: List<Unit>
     private val unitOf = HashMap<String, Int>()
+    private val side = HashMap<String, Int>()
+    private var rootUnit = 0
     private val x = HashMap<Int, Float>()
     private val rows = sortedMapOf<Int, MutableList<Int>>(compareByDescending { it })
 
@@ -53,17 +59,44 @@ class Layout(private val tree: Tree) {
             made += Unit(members, row)
         }
         units = made
+        rootUnit = unitOf[Family.ROOT] ?: 0
         units.indices.forEach { rows.getOrPut(units[it].row) { ArrayList() } += it }
+
+        // Walk outward from the couple at the middle, both at once. Whoever
+        // reaches a person first claims them, so each relative ends up on the
+        // side of the family they actually belong to.
+        val mate = tree[Family.ROOT]?.spouses?.firstOrNull { tree[it] != null }
+        side[Family.ROOT] = LEFT
+        if (mate != null) side[mate] = RIGHT
+        val queue = ArrayDeque(listOfNotNull(Family.ROOT, mate))
+        while (queue.isNotEmpty()) {
+            val here = queue.removeFirst()
+            val person = tree[here] ?: continue
+            val near = tree.parents(person) + tree.children(person) +
+                tree.partners(person) + tree.siblings(person) + tree.relatives(person)
+            near.forEach {
+                if (it.id !in side) { side[it.id] = side.getValue(here); queue += it.id }
+            }
+        }
+        tree.people.forEach { side.putIfAbsent(it.id, LEFT) }
 
         val order = rows.keys.toList()                       // oldest first
         order.forEach(::pack)
         repeat(ORDERING_PASSES) { pass ->
             val downwards = pass % 2 == 0
             (if (downwards) order else order.asReversed()).forEach { row ->
-                val key = rows.getValue(row).associateWith { unit ->
+                val line = rows.getValue(row)
+                val key = line.associateWith { unit ->
                     average(unit, downwards) ?: average(unit, !downwards) ?: middle(unit)
                 }
-                rows.getValue(row).sortWith(compareBy({ key.getValue(it) }, { it }))
+                val by = compareBy<Int>({ key.getValue(it) }, { it })
+                val left = line.filter { sideOf(it) < 0 }.sortedWith(by)
+                val right = line.filter { sideOf(it) > 0 }.sortedWith(by)
+                val hasRoot = rootUnit in line
+                line.clear()
+                line += left
+                if (hasRoot) line += rootUnit
+                line += right
                 pack(row)
             }
         }
@@ -115,31 +148,62 @@ class Layout(private val tree: Tree) {
         return if (xs.isEmpty()) null else xs.average().toFloat()
     }
 
-    /** Lays a row out left to right with a fixed gap, keeping the order it is in. */
+    /** Which family a block belongs to. The couple at the middle belongs to neither. */
+    private fun sideOf(unit: Int): Int = when {
+        unit == rootUnit -> 0
+        units[unit].members.sumOf { side[it] ?: LEFT } > 0 -> RIGHT
+        else -> LEFT
+    }
+
+    /**
+     * Lays a row out from the middle: one family grows leftwards, the other
+     * rightwards, and neither ever crosses the line between them.
+     */
     private fun pack(row: Int) {
-        var cursor = 0f
-        rows.getValue(row).forEach { unit ->
+        val line = rows.getValue(row)
+        val left = line.filter { sideOf(it) < 0 }
+        val right = line.filter { sideOf(it) > 0 }
+        val hasRoot = rootUnit in line
+        if (hasRoot) x[rootUnit] = -units[rootUnit].width / 2
+        var cursor = if (hasRoot) x.getValue(rootUnit) - GAP else -GAP / 2
+        left.asReversed().forEach { unit ->          // the ones nearest the middle first
+            x[unit] = cursor - units[unit].width
+            cursor = x.getValue(unit) - GAP
+        }
+        cursor = if (hasRoot) x.getValue(rootUnit) + units[rootUnit].width + GAP else GAP / 2
+        right.forEach { unit ->
             x[unit] = cursor
             cursor += units[unit].width + GAP
         }
+        line.clear()
+        line += left
+        if (hasRoot) line += rootUnit
+        line += right
     }
 
     /** Slides each block towards its family, as far as its neighbours allow. */
     private fun nudge(row: Int) {
         val line = rows.getValue(row)
         line.forEachIndexed { i, unit ->
+            if (unit == rootUnit) return@forEachIndexed
             val parents = parentUnits(unit).filter { x.containsKey(it) }.map(::middle)
             val children = childUnits(unit).filter { x.containsKey(it) }.map(::middle)
             val family = parents + children
             if (family.isEmpty()) return@forEachIndexed
             val low = if (i > 0) line[i - 1].let { x.getValue(it) + units[it].width + GAP } else -BIG
-            val high = if (i < line.size - 1) x.getValue(line[i + 1]) - GAP - units[unit].width else BIG
-            if (low > high) return@forEachIndexed
-            x[unit] = (family.average().toFloat() - units[unit].width / 2).coerceIn(low, high)
+            var high = if (i < line.size - 1) x.getValue(line[i + 1]) - GAP - units[unit].width else BIG
+            var floor = low
+            // Neither family may wander across the middle into the other's half.
+            if (sideOf(unit) < 0) high = minOf(high, -GAP / 2 - units[unit].width)
+            else floor = maxOf(floor, GAP / 2)
+            if (floor > high) return@forEachIndexed
+            x[unit] = (family.average().toFloat() - units[unit].width / 2).coerceIn(floor, high)
         }
     }
 
     private companion object {
+        const val LEFT = -1
+        const val RIGHT = 1
         const val SIDE_BY_SIDE = 0.95f
         const val GAP = 0.5f
         const val ORDERING_PASSES = 12

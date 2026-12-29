@@ -69,4 +69,27 @@ class LayoutTest {
         val joined = layout.lines.flatMap { listOf(it.from, it.to) }.toSet()
         assertEquals(tree.people.map { it.id }.toSet() - joined, emptySet<String>())
     }
+
+    /**
+     * Maximilian and Angelica are the middle of the picture: his family grows
+     * away to one side of them, hers to the other, and neither crosses over.
+     */
+    @Test fun theTwoFamiliesSitOnOppositeSides() {
+        val me = layout.spots.getValue("me").x
+        val her = layout.spots.getValue("angelica").x
+        val his = listOf("vyacheslav", "eric", "rita", "aleksandr", "alla")
+        val hers = listOf("zhanna-r", "ilya-r", "yelena-rus", "rusovskiy", "yakov-rus")
+        his.forEach { assertTrue(it, layout.spots.getValue(it).x < her) }
+        hers.forEach { assertTrue(it, layout.spots.getValue(it).x > me) }
+    }
+
+    /** The couple really are side by side at the middle, not merely near it. */
+    @Test fun theCoupleIsTheMiddleOfThePicture() {
+        val me = layout.spots.getValue("me").x
+        val her = layout.spots.getValue("angelica").x
+        assertEquals(0.95f, her - me, 0.001f)
+        val left = layout.spots.values.count { it.x < me }
+        val right = layout.spots.values.count { it.x > her }
+        assertTrue("left $left right $right", left > 10 && right > 10)
+    }
 }
