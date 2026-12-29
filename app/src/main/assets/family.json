@@ -1176,8 +1176,10 @@
     "Yelena's mother.",
     "Lomanets is a Ukrainian surname and appears nowhere in Yad Vashem.",
     "Buried in Chernivtsi.",
-    "She married twice. Yelena and Vladimir are hers by Grigory, and Alla by a Dunayevsky she married first."
-   ]
+    "She married twice. Yelena and Vladimir are hers by Grigory, and Alla by a Dunayevsky she married first.",
+    "Her parents were Sander and Pasha Shayevna Lomanets. Both names are Jewish rather than Ukrainian."
+   ],
+   "mother": "pasha-lom"
   },
   {
    "id": "mark-bl",
@@ -1190,10 +1192,15 @@
   },
   {
    "id": "aleksandr-lom",
-   "name": "Aleksandr Lomanets",
+   "name": "Sander (Aleksandr) Lomanets",
    "branch": "ROZENFELD",
    "facts": [
-    "Mariya's father, named by her patronymic Aleksandrovna."
+    "Yelena's mother's father.",
+    "The family calls him Sander, the Yiddish form of Aleksandr, which is what stands behind his daughter's patronymic.",
+    "Sander is a Jewish name, not a Ukrainian one. It is the first real sign that the Lomanets side was a Jewish family."
+   ],
+   "spouses": [
+    "pasha-lom"
    ]
   },
   {
@@ -1246,6 +1253,30 @@
    "facts": [
     "Aleksandr's older brother.",
     "The 1942 evacuation card has him as a pupil, son of Grigori and Sima, living in Odessa before the war."
+   ]
+  },
+  {
+   "id": "pasha-lom",
+   "name": "Pasha Shayevna Lomanets",
+   "branch": "ROZENFELD",
+   "father": "shaya-lom",
+   "spouses": [
+    "aleksandr-lom"
+   ],
+   "facts": [
+    "Yelena's mother's mother.",
+    "Her patronymic Shayevna names her own father as Shaya, a Hebrew name with no Russian or Ukrainian equivalent.",
+    "Her maiden name is not known. Lomanets came to her by marriage."
+   ]
+  },
+  {
+   "id": "shaya-lom",
+   "name": "Shaya",
+   "branch": "ROZENFELD",
+   "facts": [
+    "Pasha's father, known only from her patronymic.",
+    "Shaya is the Yiddish form of Yeshaya, Isaiah.",
+    "His surname is unknown, because Lomanets came to Pasha by marriage."
    ]
   }
  ]
