@@ -1063,7 +1063,7 @@
   },
   {
    "id": "yana-r",
-   "name": "Yana Rozenfeld, née Frumkina",
+   "name": "Alla Lazarevna Rozenfeld, née Frumkina",
    "branch": "ROZENFELD",
    "spouses": [
     "yakov-r"
@@ -1072,8 +1072,8 @@
    "facts": [
     "Ilya's mother.",
     "Angelica's grandmother.",
+    "Her name was Alla Lazarevna Frumkina. The family called her Yana.",
     "Born in Yelnya, in the Smolensk region of Russia, on 26 February 1925. She died in Brooklyn on 4 August 2025.",
-    "Her maiden name was Frumkina, Фрумкина. That is the line to follow back next.",
     "She had a brother and two sisters.",
     "She reached a hundred, and the United States government sent her a letter to mark it."
    ],
@@ -1083,7 +1083,20 @@
     "New York",
     "Brooklyn"
    ],
-   "photo": "yana"
+   "photo": "yana",
+   "father": "lazar-frum"
+  },
+  {
+   "id": "lazar-frum",
+   "name": "Lazar Frumkin",
+   "branch": "ROZENFELD",
+   "living": false,
+   "spouses": [],
+   "facts": [
+    "Alla's father, so Angelica's great-grandfather.",
+    "His name comes from her patronymic, Lazarevna. Nothing else about him is known yet: not his years, not his wife's name, not what he did.",
+    "Lazar is the Russian form of Eliezer, which is the name to look for in Hebrew records."
+   ]
   },
   {
    "id": "garry-rus",
