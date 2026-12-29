@@ -232,10 +232,30 @@ class Layout(private val tree: Tree) {
      * A tree reads badly for two reasons: lines that cross, and families torn
      * apart across the row. Score both, or fixing one wrecks the other.
      */
+    /**
+     * How far a child sits from its own parents.
+     *
+     * Sibling spread misses the single child placed six columns off its
+     * parents: one child cannot be spread, but it still drags one long line
+     * across the whole drawing. Only the excess over a few columns counts,
+     * because short hops are what a tree is made of, and penalising every
+     * edge equally was tried and made the weave worse.
+     */
+    private fun parentReach(): Float {
+        var out = 0f
+        units.indices.forEach { unit ->
+            val here = x[unit] ?: return@forEach
+            childUnits(unit).filter { x.containsKey(it) }.forEach { kid ->
+                out += maxOf(0f, kotlin.math.abs(middle(kid) - middle(unit)) - REACH_FREE)
+            }
+        }
+        return out
+    }
+
     private fun cost(order: List<Int>): Float {
         var crossings = 0
         for (i in 0 until order.size - 1) crossings += crossingsBetween(order[i], order[i + 1])
-        return crossings + SIBLING_WEIGHT * siblingSpread()
+        return crossings + SIBLING_WEIGHT * siblingSpread() + REACH_WEIGHT * parentReach()
     }
 
     /** Where a unit wants to sit: the middle, or the midpoint, of its relatives. */
@@ -316,6 +336,8 @@ class Layout(private val tree: Tree) {
         const val ORDERING_PASSES = 30
         const val SWAP_PASSES = 12
         const val SIBLING_WEIGHT = 0.8f
+        const val REACH_WEIGHT = 0.2f
+        const val REACH_FREE = 3f
         const val NUDGE_PASSES = 40
         const val BIG = 1e9f
     }

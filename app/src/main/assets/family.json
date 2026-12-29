@@ -167,7 +167,7 @@
   },
   {
    "id": "lora-r",
-   "name": "Lora Rozenfeld",
+   "name": "Lora Slabodkina, née Rozenfeld",
    "branch": "ROZENFELD",
    "living": true,
    "siblingsNamed": [
@@ -175,7 +175,103 @@
    ],
    "facts": [
     "Ilya's sister, so Angelica's aunt.",
-    "Rozenfeld is her maiden name. Whether she married into another is not recorded here."
+    "Married to Oleg Slabodkin.",
+    "Donna and Alina's mother."
+   ],
+   "father": "yakov-r",
+   "mother": "yana-r",
+   "spouses": [
+    "oleg-sla"
+   ]
+  },
+  {
+   "id": "oleg-sla",
+   "name": "Oleg Slabodkin",
+   "branch": "ROZENFELD",
+   "living": true,
+   "spouses": [
+    "lora-r"
+   ],
+   "facts": [
+    "Married to Lora.",
+    "Donna and Alina's father."
+   ]
+  },
+  {
+   "id": "donna-kle",
+   "name": "Donna Kleyman, née Slabodkina",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "oleg-sla",
+   "mother": "lora-r",
+   "siblingsNamed": [
+    "alina-sla"
+   ],
+   "spouses": [
+    "alex-kle"
+   ],
+   "facts": [
+    "Lora and Oleg's daughter.",
+    "Alina's sister.",
+    "Oliver and Elenora's mother."
+   ]
+  },
+  {
+   "id": "alina-sla",
+   "name": "Alina Slabodkina",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "oleg-sla",
+   "mother": "lora-r",
+   "siblingsNamed": [
+    "donna-kle"
+   ],
+   "facts": [
+    "Lora and Oleg's daughter.",
+    "Donna's sister."
+   ]
+  },
+  {
+   "id": "alex-kle",
+   "name": "Alex Kleyman",
+   "branch": "ROZENFELD",
+   "living": true,
+   "spouses": [
+    "donna-kle"
+   ],
+   "facts": [
+    "Married to Donna.",
+    "Oliver and Elenora's father."
+   ]
+  },
+  {
+   "id": "oliver-kle",
+   "name": "Oliver Kleyman",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "alex-kle",
+   "mother": "donna-kle",
+   "siblingsNamed": [
+    "elenora-kle"
+   ],
+   "facts": [
+    "Donna and Alex's son.",
+    "Elenora's brother."
+   ]
+  },
+  {
+   "id": "elenora-kle",
+   "name": "Elenora Kleyman",
+   "branch": "ROZENFELD",
+   "living": true,
+   "father": "alex-kle",
+   "mother": "donna-kle",
+   "siblingsNamed": [
+    "oliver-kle"
+   ],
+   "facts": [
+    "Donna and Alex's daughter.",
+    "Oliver's sister."
    ]
   },
   {

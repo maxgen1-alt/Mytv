@@ -33,6 +33,8 @@ GAP = 0.5
 ORDERING_PASSES = 30
 SWAP_PASSES = 12
 SIBLING_WEIGHT = 0.8
+REACH_WEIGHT = 0.2
+REACH_FREE = 3.0
 NUDGE_PASSES = 40
 
 YEAR = re.compile(r"\b(1[6-9]\d\d|20\d\d)\b")
@@ -253,10 +255,31 @@ def main():
                 out += max(kids) - min(kids) - SIDE_BY_SIDE * (len(kids) - 1)
         return out
 
-    # A tree reads badly for two reasons: lines that cross, and families
-    # that get torn apart across the row. Score both.
+    def parent_reach():
+        """How far a child sits from its own parents.
+
+        Sibling spread misses the single child placed six columns off its
+        parents: one child cannot be spread, but it still drags one long
+        line across the whole drawing. Only the excess over a few columns
+        counts, because short hops are what a tree is made of, and
+        penalising every edge equally was tried and made the weave worse.
+        """
+        out = 0.0
+        for u in range(len(units)):
+            if u not in x:
+                continue
+            here = middle(u)
+            for k in down_of[u]:
+                if k in x:
+                    out += max(0.0, abs(middle(k) - here) - REACH_FREE)
+        return out
+
+    # A tree reads badly for three reasons: lines that cross, families torn
+    # apart across the row, and children stranded far from their parents.
     def cost():
-        return total_crossings() + SIBLING_WEIGHT * sibling_spread()
+        return (total_crossings()
+                + SIBLING_WEIGHT * sibling_spread()
+                + REACH_WEIGHT * parent_reach())
 
     def snapshot():
         return {g: list(rows[g]) for g in rows}
