@@ -7,74 +7,100 @@
 <title>Where the family lived</title>
 <style>
   :root{
-    --bg:#0b0d11; --ink:#e9ecf3; --soft:#8d93a3; --line:#1e222c;
+    --bg:#0b0d11; --ink:#e9ecf3; --soft:#8d93a3; --dim:#636a79; --line:#1e222c;
     --his:#f0b429; --his-lit:#ffe08a; --hers:#b06bf5; --hers-lit:#d9b4ff;
-    --both:#2fd4c8; --both-lit:#9bf2ec;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
     font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     overflow:hidden;-webkit-text-size-adjust:100%}
-  header{position:fixed;z-index:6;top:0;left:0;right:0;padding:14px 18px 10px;
-    background:linear-gradient(#0b0d11ee,#0b0d1100);pointer-events:none}
-  h1{margin:0;font-size:19px;letter-spacing:-.2px}
-  #count{color:var(--soft);font-size:13px}
-  #stage{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+  #stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
   #stage.drag{cursor:grabbing}
-  .land{fill:#141821;stroke:#232936;stroke-width:.7;vector-effect:non-scaling-stroke}
-  .spot{cursor:pointer}
-  .spot circle{vector-effect:non-scaling-stroke}
-  .spot text{font-size:var(--ts,10px);text-anchor:middle;fill:#cfd2da;paint-order:stroke;
-    stroke:#0b0d11;stroke-width:calc(var(--ts,10px) * .34);pointer-events:none}
-  .spot.on text{fill:#fff;font-weight:600}
-  #card{position:fixed;z-index:7;right:16px;top:64px;width:320px;max-width:calc(100vw - 32px);
-    max-height:calc(100vh - 120px);overflow:auto;background:#12151be8;border:1px solid var(--line);
-    border-radius:16px;padding:18px;backdrop-filter:blur(12px);display:none}
+  .land{fill:#161b24;stroke:#2e3647;stroke-width:.8;vector-effect:non-scaling-stroke}
+
+  /* The dot is the place. The label is screen furniture, so it lives in its
+     own layer that never scales and gets moved out of its neighbours' way. */
+  .dot{cursor:pointer}
+  .dot circle{vector-effect:non-scaling-stroke}
+  .dot .n{font:600 11px ui-sans-serif,system-ui;text-anchor:middle;dominant-baseline:central;
+    fill:#0b0d11;pointer-events:none}
+  #tags text{font:12px ui-sans-serif,system-ui;fill:#c3c8d4;paint-order:stroke;
+    stroke:#0b0d11;stroke-width:3.5px;pointer-events:none}
+  #tags text.on{fill:#fff;font-weight:600}
+  #tags line{stroke:#444b59;stroke-width:1}
+
+  header{position:fixed;z-index:6;top:0;left:0;right:0;padding:14px 18px 12px;
+    background:linear-gradient(#0b0d11f2,#0b0d11d0 60%,#0b0d1100);pointer-events:none}
+  header h1{margin:0;font-size:19px;letter-spacing:-.2px}
+  #verdict{color:var(--soft);font-size:13px;margin-top:2px;pointer-events:auto}
+  #verdict b{color:var(--ink);font-weight:600}
+  #why{background:none;border:0;color:#7ea9ff;font:inherit;font-size:13px;cursor:pointer;
+    padding:0 0 0 4px;text-decoration:underline}
+
+  /* The list is how you look through the places without hunting on the map. */
+  #index{position:fixed;z-index:6;left:16px;top:96px;bottom:16px;width:252px;
+    background:#12151bdd;border:1px solid var(--line);border-radius:16px;
+    backdrop-filter:blur(12px);display:flex;flex-direction:column;overflow:hidden}
+  #index .scroll{overflow:auto;padding:8px 8px 14px;-webkit-overflow-scrolling:touch}
+  #index h3{margin:12px 8px 4px;font-size:10.5px;text-transform:uppercase;
+    letter-spacing:.6px;color:var(--dim)}
+  #index h3:first-child{margin-top:4px}
+  .row{display:flex;align-items:center;gap:9px;width:100%;text-align:left;
+    background:none;border:0;color:var(--ink);font:inherit;font-size:13.5px;
+    padding:6px 8px;border-radius:9px;cursor:pointer}
+  .row:hover{background:#1b1f28}
+  .row.on{background:#232835}
+  .row i{width:9px;height:9px;border-radius:50%;flex:none}
+  .row .c{margin-left:auto;color:var(--dim);font-size:12px;font-variant-numeric:tabular-nums}
+
+  #card{position:fixed;z-index:7;right:16px;top:96px;width:300px;
+    max-height:calc(100vh - 170px);overflow:auto;background:#12151bee;
+    border:1px solid var(--line);border-radius:16px;padding:18px;
+    backdrop-filter:blur(12px);display:none}
   #card.on{display:block}
   #card h2{margin:0 0 2px;font-size:18px}
-  #card .sub{color:var(--soft);font-size:12px;margin-bottom:12px}
-  #card h3{margin:14px 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+  #card .sub{color:var(--soft);font-size:12px;margin-bottom:10px}
+  #card h3{margin:14px 0 4px;font-size:10.5px;text-transform:uppercase;letter-spacing:.6px}
   #card ul{margin:0;padding-left:16px}
   #card li{margin:2px 0;font-size:13px;color:#d4d8e2}
   #shut{position:absolute;right:10px;top:8px;background:none;border:0;color:var(--soft);
     font-size:20px;cursor:pointer;line-height:1}
-  #answer{position:fixed;z-index:6;left:18px;bottom:16px;max-width:min(430px,calc(100vw - 36px));
-    background:#12151be0;border:1px solid var(--line);border-radius:14px;padding:14px 16px;
-    backdrop-filter:blur(10px)}
-  #answer h3{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--soft)}
-  #answer p{margin:0 0 8px;font-size:13.5px;color:#d4d8e2}
-  #answer p:last-child{margin:0}
-  .key{display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px;color:var(--soft)}
-  .key i{width:9px;height:9px;border-radius:50%;display:inline-block}
-  #across{position:fixed;z-index:6;right:16px;bottom:16px;max-width:260px;
-    background:#12151be0;border:1px solid var(--line);border-radius:14px;padding:12px 14px;
-    backdrop-filter:blur(10px)}
-  #across h3{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--soft)}
-  #across p{margin:8px 0 0;font-size:12px;color:var(--soft)}
-  .chip{display:block;width:100%;text-align:left;margin:4px 0;background:#181c25;
-    border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:6px 10px;
-    font-size:13px;cursor:pointer}
-  .chip.both{border-color:#2fd4c866;color:var(--both-lit)}
-  .chip.on{background:#222835;border-color:#49525f}
-  nav{position:fixed;z-index:8;right:16px;top:14px;display:flex;gap:8px}
-  nav a,nav button{background:#12151be0;border:1px solid var(--line);color:var(--ink);
+
+  nav{position:fixed;z-index:8;right:16px;bottom:16px;display:flex;gap:8px}
+  nav a,nav button{background:#12151be8;border:1px solid var(--line);color:var(--ink);
     border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;text-decoration:none}
   nav a:hover,nav button:hover{border-color:#39414f}
-  @media (max-width:760px){
-    #card{right:8px;left:8px;width:auto;top:58px;max-height:52vh}
-    #answer{left:8px;right:8px;bottom:62px;max-width:none;max-height:32vh;overflow:auto}
-    #across{display:none}
+
+  dialog{border:1px solid var(--line);border-radius:16px;background:#12151b;color:var(--ink);
+    max-width:520px;padding:22px;box-shadow:0 30px 80px #000a}
+  dialog::backdrop{background:#0008;backdrop-filter:blur(3px)}
+  dialog p{margin:0 0 10px;font-size:14px;color:#d4d8e2}
+  dialog p:last-of-type{margin-bottom:16px}
+  dialog button{background:#1b1f28;border:1px solid var(--line);color:var(--ink);
+    border-radius:999px;padding:7px 16px;font-size:13px;cursor:pointer}
+
+  @media (max-width:860px){
+    #index{left:8px;right:8px;width:auto;top:auto;bottom:62px;max-height:38vh}
+    #card{right:8px;left:8px;width:auto;top:92px;max-height:40vh}
     nav{left:8px;right:8px;bottom:12px;justify-content:center}
+    header{padding:10px 14px 10px}
   }
 </style>
 </head>
 <body>
+
+<svg id="stage">
+  <g id="world"><g id="land"></g></g>
+  <g id="tags"></g>
+  <g id="dots"></g>
+</svg>
+
 <header>
   <h1>Where the family lived</h1>
-  <div id="count">loading</div>
+  <div id="verdict">reading the places</div>
 </header>
 
-<svg id="stage"><g id="world"></g></svg>
+<aside id="index"><div class="scroll" id="index-list"></div></aside>
 
 <div id="card">
   <button id="shut" aria-label="Close">&times;</button>
@@ -83,122 +109,135 @@
   <div id="c-lists"></div>
 </div>
 
-<div id="across"></div>
-
-<div id="answer">
-  <h3>Did the two families ever cross paths</h3>
-  <div id="a-body">working it out</div>
-  <p style="margin-top:10px">
-    <span class="key"><i style="background:var(--his)"></i>Maximilian's family</span>
-    <span class="key"><i style="background:var(--hers)"></i>Angelica's family</span>
-    <span class="key"><i style="background:var(--both)"></i>both</span>
-  </p>
-</div>
-
 <nav>
   <button id="fitb">Fit</button>
   <a href="index.html">The tree</a>
 </nav>
 
+<dialog id="note">
+  <div id="note-body"></div>
+  <button id="note-shut">Close</button>
+</dialog>
+
 <script>
 const stage = document.getElementById('stage');
 const world = document.getElementById('world');
+const tags  = document.getElementById('tags');
 const ns = 'http://www.w3.org/2000/svg';
 const mk = (t, a) => { const e = document.createElementNS(ns, t);
   for (const k in a) e.setAttribute(k, a[k]); return e; };
 
-// Equirectangular, squeezed by the latitude we care about so the shapes
-// do not look stretched. Good enough for one corner of one continent.
+// Equirectangular, squeezed by the latitude we care about so the shapes do
+// not look stretched. Good enough for one corner of one continent.
 const K = Math.cos(49 * Math.PI / 180);
 const px = lon => lon * K * 10;
 const py = lat => -lat * 10;
 
-let data = null, borders = null, view = {k:1, x:0, y:0}, picked = null;
+let data = null, view = {k:1, x:0, y:0}, here = null, old = [], away = [];
 
 Promise.all([
   fetch('places.json').then(r => r.json()),
   fetch('borders.json').then(r => r.json())
-]).then(([p, b]) => { data = p; borders = b; draw(); answer(); fit(); });
+]).then(([p, b]) => {
+  data = p;
+  old  = data.places.filter(s => s.lon > 0);
+  away = data.places.filter(s => s.lon < 0);
+  drawLand(b); drawDots(); buildIndex(); verdict(); fit();
+});
 
-function draw(){
-  world.textContent = '';
-  const land = mk('g', {id:'land'});
+const count = s => s.his.length + s.hers.length;
+const hueOf = s => s.both ? '#2fd4c8' : (s.his.length ? 'var(--his)' : 'var(--hers)');
+
+function drawLand(borders){
+  const g = document.getElementById('land');
   borders.forEach(c => c.rings.forEach(r => {
-    const d = r.map(([lon, lat], i) => (i ? 'L' : 'M') + px(lon).toFixed(1) + ',' + py(lat).toFixed(1)).join(' ') + ' Z';
-    land.appendChild(mk('path', {d, class:'land'}));
+    const d = r.map(([lon, lat], i) =>
+      (i ? 'L' : 'M') + px(lon).toFixed(1) + ',' + py(lat).toFixed(1)).join(' ') + ' Z';
+    g.appendChild(mk('path', {d, class:'land'}));
   }));
-  world.appendChild(land);
+}
 
-  const spots = mk('g', {id:'spots'});
-  // Only the old country goes on the map. Putting New York on the same
-  // canvas squeezes the whole of Ukraine into a thumbnail for the sake of
-  // an ocean nobody needs to see.
-  data.places.filter(s => s.lon > 0).forEach(s => {
-    const n = s.his.length + s.hers.length;
-    const r = 4 + Math.sqrt(n) * 2.6;
-    const hue = s.both ? 'var(--both)' : (s.his.length ? 'var(--his)' : 'var(--hers)');
-    const g = mk('g', {class:'spot', 'data-name':s.name,
-      transform:`translate(${px(s.lon).toFixed(1)},${py(s.lat).toFixed(1)})`});
-    if (s.both) g.appendChild(mk('circle', {r:r + 7, fill:'none', stroke:hue,
-      'stroke-opacity':.35, 'stroke-width':1.5}));
-    g.appendChild(mk('circle', {r, fill:hue, 'fill-opacity':.3, stroke:hue, 'stroke-width':2}));
-    const t = mk('text', {y:-r - 7, 'data-r':r});
+function drawDots(){
+  const g = document.getElementById('dots');
+  old.forEach(s => {
+    const r = 7 + Math.sqrt(count(s)) * 2.4;
+    const hue = hueOf(s);
+    const d = mk('g', {class:'dot', 'data-name':s.name});
+    d.appendChild(mk('circle', {r, fill:hue, 'fill-opacity':.55, stroke:hue, 'stroke-width':2}));
+    const n = mk('text', {class:'n'});
+    n.textContent = count(s);
+    d.appendChild(n);
+    g.appendChild(d);
+    // The label rides in the unscaled layer so it stays readable at any zoom.
+    const t = mk('text', {'data-name':s.name});
     t.textContent = s.name;
-    g.appendChild(t);
-    spots.appendChild(g);
+    const l = mk('line', {'data-name':s.name, opacity:0});
+    tags.appendChild(l); tags.appendChild(t);
+    s._r = r;
   });
-  world.appendChild(spots);
-
-  america();
-  const old = data.places.filter(s => s.lon > 0).length;
-  document.getElementById('count').textContent =
-    `${old} towns in the old country, and New York  ·  relatives who have passed`;
 }
 
-// The American places, as a panel. They are all within a few miles of each
-// other and a long way from everything else, so a map of them says nothing.
-function america(){
-  const here = data.places.filter(s => s.lon < 0);
-  if (!here.length) return;
-  const box = document.getElementById('across');
-  box.innerHTML = '<h3>Across the ocean</h3>';
-  here.forEach(s => {
-    const b = document.createElement('button');
-    b.className = 'chip' + (s.both ? ' both' : '');
-    b.textContent = s.name + '  ' + (s.his.length + s.hers.length);
-    b.onclick = () => pick(s.name);
-    box.appendChild(b);
+function buildIndex(){
+  const box = document.getElementById('index-list');
+  const groups = [
+    ['Maximilian\u2019s family', old.filter(s => s.his.length && !s.hers.length), 'var(--his)'],
+    ['Angelica\u2019s family',   old.filter(s => s.hers.length && !s.his.length), 'var(--hers)'],
+    ['Both families',            old.filter(s => s.both),                         '#2fd4c8'],
+    ['Across the ocean',         away,                                            '#7ea9ff'],
+  ];
+  groups.forEach(([label, list, hue]) => {
+    if (!list.length) return;
+    const h = document.createElement('h3');
+    h.textContent = label; box.appendChild(h);
+    list.sort((a, b) => count(b) - count(a)).forEach(s => {
+      const b = document.createElement('button');
+      b.className = 'row'; b.dataset.name = s.name;
+      const i = document.createElement('i'); i.style.background = hue;
+      const n = document.createElement('span'); n.textContent = s.name;
+      const c = document.createElement('span'); c.className = 'c'; c.textContent = count(s);
+      b.append(i, n, c);
+      b.onclick = () => { pick(s.name); if (s.lon > 0) flyTo(s); };
+      box.appendChild(b);
+    });
   });
-  const note = document.createElement('p');
-  note.textContent = 'Both families settled here. Only those who have passed are named.';
-  box.appendChild(note);
 }
 
-function answer(){
-  const body = document.getElementById('a-body');
-  const old = data.places.filter(s => s.lon > 0);
-  const his = old.filter(s => s.his.length && !s.hers.length).map(s => s.name);
-  const hers = old.filter(s => s.hers.length && !s.his.length).map(s => s.name);
+function verdict(){
   const shared = old.filter(s => s.both).map(s => s.name);
-  body.innerHTML =
-    (shared.length
-      ? `<p>In the old country they shared <b>${shared.join(', ')}</b>.</p>`
-      : `<p>In the old country, <b>never</b>. Not one town here held both families.</p>`) +
-    `<p>Maximilian's people were in <b>${his.join(', ')}</b>. Angelica's were in <b>${hers.join(', ')}</b>. ` +
-    `Different provinces, hundreds of miles apart, no overlap at all.</p>` +
-    `<p>Both families then crossed to <b>New York</b>, and that is where the two halves of this tree met. ` +
-    `The map plots only the relatives who have passed, so the living generations who actually did the meeting ` +
-    `are not marked here. Their towns are their own business.</p>`;
+  const line = document.getElementById('verdict');
+  line.textContent = shared.length
+    ? `The two families shared ${shared.join(' and ')}.`
+    : `${old.length} towns in the old country. The two families never shared one. `;
+  const b = document.createElement('button');
+  b.id = 'why'; b.textContent = 'Why that matters';
+  b.onclick = () => document.getElementById('note').showModal();
+  line.appendChild(b);
+
+  const his  = old.filter(s => s.his.length && !s.hers.length).map(s => s.name);
+  const hers = old.filter(s => s.hers.length && !s.his.length).map(s => s.name);
+  document.getElementById('note-body').innerHTML =
+    `<p>Maximilian\u2019s people were in <b>${his.join(', ')}</b>.</p>` +
+    `<p>Angelica\u2019s were in <b>${hers.join(', ')}</b>.</p>` +
+    `<p>Different provinces, hundreds of miles apart, and not one town in common. ` +
+    `Both families then crossed to New York, and that is where the two halves of ` +
+    `this tree met.</p>` +
+    `<p>Only relatives who have passed are on the map, so the living generations ` +
+    `who actually did the meeting are not marked. A town appears against someone ` +
+    `only where the archive records it, as a birth, a death, or a place named in ` +
+    `their own notes. Nothing is guessed from a surname or a region.</p>`;
 }
 
-function show(s){
-  const card = document.getElementById('card');
+function pick(name){
+  here = name;
+  document.querySelectorAll('.row').forEach(r => r.classList.toggle('on', r.dataset.name === name));
+  tags.querySelectorAll('text').forEach(t => t.classList.toggle('on', t.dataset.name === name));
+  const s = data.places.find(x => x.name === name);
+  if (!s) return;
   document.getElementById('c-name').textContent = s.name;
   document.getElementById('c-sub').textContent = s.modern;
-  const box = document.getElementById('c-lists');
-  box.textContent = '';
+  const box = document.getElementById('c-lists'); box.textContent = '';
   [['Maximilian\u2019s family', s.his, 'var(--his-lit)'],
-   ['Angelica\u2019s family', s.hers, 'var(--hers-lit)']].forEach(([label, who, hue]) => {
+   ['Angelica\u2019s family',   s.hers, 'var(--hers-lit)']].forEach(([label, who, hue]) => {
     if (!who.length) return;
     const h = document.createElement('h3');
     h.textContent = label; h.style.color = hue; box.appendChild(h);
@@ -206,43 +245,102 @@ function show(s){
     who.forEach(n => { const li = document.createElement('li'); li.textContent = n; ul.appendChild(li); });
     box.appendChild(ul);
   });
-  card.classList.add('on');
+  document.getElementById('card').classList.add('on');
 }
 
-function pick(name){
-  picked = name;
-  document.querySelectorAll('.spot').forEach(n =>
-    n.classList.toggle('on', n.dataset.name === name));
-  document.querySelectorAll('#across .chip').forEach(n =>
-    n.classList.toggle('on', n.textContent.startsWith(name + '  ')));
-  const s = data.places.find(x => x.name === name);
-  if (s) show(s);
+function drop(){
+  here = null;
+  document.getElementById('card').classList.remove('on');
+  document.querySelectorAll('.row').forEach(r => r.classList.remove('on'));
+  tags.querySelectorAll('text').forEach(t => t.classList.remove('on'));
+}
+
+/* Labels, placed so they do not sit on top of each other. Each one tries a
+   few spots around its dot and takes the first that is still free; if every
+   spot is taken it steps further out and draws a thin line back. */
+function layout(){
+  const boxes = [];
+  const left = document.getElementById('index').getBoundingClientRect();
+  const busy = innerWidth > 860 ? [{x:left.left, y:left.top, w:left.width, h:left.height},
+                                   {x:0, y:0, w:innerWidth, h:88}]
+                                : [{x:0, y:0, w:innerWidth, h:84}];
+  const hits = (b, o) => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y;
+
+  // Place every dot first, then treat the dots themselves as obstacles, so a
+  // name never lands on top of a neighbouring town.
+  old.forEach(s => {
+    const cx = px(s.lon) * view.k + view.x, cy = py(s.lat) * view.k + view.y;
+    document.querySelector(`.dot[data-name="${s.name}"]`)
+      .setAttribute('transform', `translate(${cx.toFixed(1)},${cy.toFixed(1)})`);
+    busy.push({x:cx - s._r - 2, y:cy - s._r - 2, w:s._r * 2 + 4, h:s._r * 2 + 4});
+  });
+
+  old.forEach(s => {
+    const t = tags.querySelector(`text[data-name="${s.name}"]`);
+    const l = tags.querySelector(`line[data-name="${s.name}"]`);
+    const cx = px(s.lon) * view.k + view.x, cy = py(s.lat) * view.k + view.y;
+    const w = s.name.length * 6.6 + 6, h = 15;
+    const r = s._r;
+    const tries = [[0, -r - 9, 'middle'], [0, r + 16, 'middle'],
+                   [r + 8, 5, 'start'], [-r - 8, 5, 'end'],
+                   [0, -r - 26, 'middle'], [0, r + 32, 'middle'],
+                   [r + 8, -16, 'start'], [-r - 8, -16, 'end'],
+                   [r + 8, 26, 'start'], [-r - 8, 26, 'end']];
+    let put = null;
+    for (const [dx, dy, anchor] of tries){
+      const bx = anchor === 'middle' ? cx + dx - w / 2 : anchor === 'start' ? cx + dx : cx + dx - w;
+      const b = {x:bx, y:cy + dy - 11, w, h};
+      if (![...boxes, ...busy].some(o => hits(b, o))) { put = [dx, dy, anchor, b]; break; }
+    }
+    if (!put) { t.setAttribute('opacity', 0); l.setAttribute('opacity', 0); return; }
+    const [dx, dy, anchor, b] = put;
+    boxes.push(b);
+    t.setAttribute('opacity', 1);
+    t.setAttribute('x', cx + dx); t.setAttribute('y', cy + dy);
+    t.setAttribute('text-anchor', anchor);
+    const far = Math.abs(dy) > r * 1 + 20 || Math.abs(dx) > r + 10;
+    if (far){
+      l.setAttribute('opacity', .55);
+      l.setAttribute('x1', cx); l.setAttribute('y1', cy);
+      l.setAttribute('x2', cx + dx * .72); l.setAttribute('y2', cy + dy * .72);
+    } else l.setAttribute('opacity', 0);
+  });
 }
 
 function apply(){
   world.setAttribute('transform', `translate(${view.x},${view.y}) scale(${view.k})`);
-  // Counter-scale the labels. Without this the names grow with the map and
-  // Korosten ends up the size of a country.
-  world.style.setProperty('--ts', (10 / view.k) + 'px');
-  // Lift the label clear of the circle, which does keep its real size.
-  document.querySelectorAll('.spot text').forEach(t => {
-    t.setAttribute('y', -(+t.dataset.r) - 4 / view.k);
-  });
+  layout();
+}
+
+function bounds(){
+  const xs = old.map(s => px(s.lon)), ys = old.map(s => py(s.lat));
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 }
 
 function fit(){
-  const b = document.getElementById('spots').getBBox();
-  const w = innerWidth, h = innerHeight;
-  const pad = innerWidth < 760 ? 30 : 90;
-  view.k = Math.min((w - pad * 2) / b.width, (h - pad * 2 - 150) / b.height);
-  view.x = w / 2 - (b.x + b.width / 2) * view.k;
-  view.y = (h - 120) / 2 - (b.y + b.height / 2) * view.k + 30;
+  const [x0, y0, x1, y1] = bounds();
+  const wide = innerWidth > 860;
+  const padL = wide ? 300 : 20, padR = wide ? 340 : 20;
+  const w = innerWidth - padL - padR, h = innerHeight - 190;
+  view.k = Math.max(0.3, Math.min(w / (x1 - x0 || 1), h / (y1 - y0 || 1), 14));
+  view.x = padL + (w - (x1 - x0) * view.k) / 2 - x0 * view.k;
+  view.y = 110 + (h - (y1 - y0) * view.k) / 2 - y0 * view.k;
   apply();
+}
+
+function flyTo(s){
+  const wide = innerWidth > 860;
+  view.k = Math.max(view.k, 6);
+  view.x = (wide ? (innerWidth + 300 - 340) / 2 : innerWidth / 2) - px(s.lon) * view.k;
+  view.y = (wide ? innerHeight / 2 : innerHeight * 0.34) - py(s.lat) * view.k;
+  world.style.transition = 'transform .5s cubic-bezier(.2,.7,.3,1)';
+  apply();
+  setTimeout(() => { world.style.transition = ''; layout(); }, 540);
 }
 
 let drag = null;
 stage.addEventListener('pointerdown', e => {
-  if (e.target.closest('#card, header, nav, #answer')) return;
+  if (e.target.closest('#card, header, nav, #index')) return;
   drag = {x:e.clientX, y:e.clientY, vx:view.x, vy:view.y, moved:false};
   stage.classList.add('drag');
 });
@@ -256,30 +354,27 @@ addEventListener('pointerup', e => {
   stage.classList.remove('drag');
   if (drag && !drag.moved){
     const el = document.elementFromPoint(e.clientX, e.clientY);
-    const spot = el && el.closest ? el.closest('.spot') : null;
-    if (spot) pick(spot.dataset.name);
-    else if (!el || !el.closest('#card, header, nav, #answer')){
-      document.getElementById('card').classList.remove('on');
-      document.querySelectorAll('.spot').forEach(n => n.classList.remove('on'));
-    }
+    const dot = el && el.closest ? el.closest('.dot') : null;
+    if (dot) pick(dot.dataset.name);
+    else if (!el || !el.closest('#card, header, nav, #index')) drop();
   }
   drag = null;
 });
 stage.addEventListener('wheel', e => {
   e.preventDefault();
   const f = Math.exp(-e.deltaY * 0.0014);
-  const k = Math.min(14, Math.max(0.25, view.k * f));
+  const k = Math.min(40, Math.max(0.3, view.k * f));
   const r = k / view.k;
   view.x = e.clientX - (e.clientX - view.x) * r;
   view.y = e.clientY - (e.clientY - view.y) * r;
   view.k = k; apply();
 }, {passive:false});
-document.getElementById('shut').onclick = () => {
-  document.getElementById('card').classList.remove('on');
-  document.querySelectorAll('.spot').forEach(n => n.classList.remove('on'));
-};
-document.getElementById('fitb').onclick = fit;
+
+document.getElementById('shut').onclick = drop;
+document.getElementById('fitb').onclick = () => { drop(); fit(); };
+document.getElementById('note-shut').onclick = () => document.getElementById('note').close();
 addEventListener('resize', fit);
+addEventListener('keydown', e => { if (e.key === 'Escape') drop(); });
 </script>
 </body>
 </html>
