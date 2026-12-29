@@ -22,14 +22,14 @@ import org.json.JSONObject
  * known from a patronymic it says that too. Living people are names and
  * relationships only.
  */
-enum class Branch(val label: String, val color: Long) {
-    GENDLER("Gendler", 0xFFC8A96B),
-    MORDKOVICH("Mordkovich", 0xFF7FA37A),
-    KRIVOSHEYEV("Krivosheyev", 0xFF7D9CC0),
-    VINOGRADOV("Vinogradov", 0xFFC08A8A),
-    ROZENFELD("Rozenfeld", 0xFFB08CC4),
-    ALEKSEYEV("Alekseyev", 0xFF6FB4AE),
-    OTHER("Family", 0xFFBFBFC6);
+enum class Branch(val label: String, val color: Long, val glow: Long) {
+    GENDLER("Gendler", 0xFFF0B429, 0xFFFFE08A),
+    MORDKOVICH("Mordkovich", 0xFF5FD38A, 0xFFAEF5C8),
+    KRIVOSHEYEV("Krivosheyev", 0xFF4FA8F5, 0xFF9FD6FF),
+    VINOGRADOV("Vinogradov", 0xFFFF7A8A, 0xFFFFB9C2),
+    ROZENFELD("Rozenfeld", 0xFFB06BF5, 0xFFD9B4FF),
+    ALEKSEYEV("Alekseyev", 0xFF2FD4C8, 0xFF9BF2EC),
+    OTHER("Family", 0xFFC8CBD6, 0xFFEDEFF5);
 
     companion object {
         fun of(name: String?) = entries.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: OTHER
@@ -132,6 +132,17 @@ class Tree(val people: List<Person>) {
     }
 
     fun generation(id: String): Int = generations[id] ?: 0
+
+    /** Everyone this person descends from, however far back, by id. */
+    fun ancestorsOf(p: Person): Set<String> {
+        val found = LinkedHashSet<String>()
+        val todo = ArrayDeque(parents(p))
+        while (todo.isNotEmpty()) {
+            val up = todo.removeFirst()
+            if (found.add(up.id)) todo += parents(up)
+        }
+        return found
+    }
 
     val withPictures: Int get() = people.count { it.hasPicture }
 }
