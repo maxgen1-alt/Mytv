@@ -413,16 +413,17 @@
    "spouses": [
     "alla"
    ],
-   "years": "b. 1937",
+   "years": "",
    "place": "Odessa",
    "facts": [
     "His Jewish name is Aron, and that is the name on his 1942 evacuation card.",
     "He carries his mother's surname, not his father's: she was born a Krivosheyeva.",
-    "His older brother Abram was born in 1933, up in Polotsk."
+    "His older brother Abram was born in 1933. The 1942 card says Vitebsk; Alik remembers Polotsk, seventy miles away."
    ],
    "siblingsNamed": [
     "abram-k-br"
-   ]
+   ],
+   "living": true
   },
   {
    "id": "alla",
@@ -438,7 +439,8 @@
     "Evacuated as a child: first to Siberia, then to Dushanbe. She was four.",
     "Her sister is Gerta.",
     "Most of what this tree knows about the Vinograd and Kalinsky families came from her."
-   ]
+   ],
+   "living": true
   },
   {
    "id": "abram",
@@ -1242,7 +1244,8 @@
     "aleksandr"
    ],
    "facts": [
-    "Aleksandr's older brother."
+    "Aleksandr's older brother.",
+    "The 1942 evacuation card has him as a pupil, son of Grigori and Sima, living in Odessa before the war."
    ]
   }
  ]
