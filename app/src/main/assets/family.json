@@ -157,7 +157,8 @@
    "facts": [
     "Angelica's father.",
     "From Evpatoria, in Crimea.",
-    "He has a sister, Lora."
+    "He has a sister, Lora.",
+    "His parents met after the war. Neither was born in Crimea: his father came from Tula and his mother from Yelnya, both in Russia."
    ],
    "father": "yakov-r",
    "mother": "yana-r",
@@ -1040,33 +1041,40 @@
    "spouses": [
     "yana-r"
    ],
-   "place": "Evpatoria, Crimea",
+   "place": "Tula, Russia",
    "facts": [
     "Ilya's father.",
     "Angelica's grandfather.",
-    "No Rozenfeld appears among the 524 people Yad Vashem records as dying in Evpatoria, so the family most likely came to the town later."
+    "Born in Tula, in Russia, on 18 October 1925. He died on 17 August 2001.",
+    "He had three brothers. Two of them were killed in the Second World War.",
+    "His patronymic was either Yelizarovich or Ilyich, so his own father was called either Yelizar or Ilya. The family is not certain which.",
+    "No Rozenfeld appears among the 524 people Yad Vashem records as dying in Evpatoria. He was born in Russia, not Crimea, which fits: he reached the town later."
    ],
    "places": [
+    "Tula",
     "Yevpatoria"
-   ]
+   ],
+   "years": "1925 - 2001"
   },
   {
    "id": "yana-r",
-   "name": "Yana Rozenfeld",
+   "name": "Yana Rozenfeld, née Frumkina",
    "branch": "ROZENFELD",
    "spouses": [
     "yakov-r"
    ],
-   "place": "Brooklyn, New York",
+   "place": "Yelnya, Smolensk oblast",
    "facts": [
     "Ilya's mother.",
     "Angelica's grandmother.",
-    "She reached 100, or 101, and the United States government sent her a letter to mark it.",
-    "Rozenfeld is her married name. Her maiden name is still unknown, so her own line stops at her.",
-    "She died in Brooklyn. The year is either 2024 or 2025; the family was not sure which."
+    "Born in Yelnya, in the Smolensk region of Russia, on 26 February 1925. She died in Brooklyn on 4 August 2025.",
+    "Her maiden name was Frumkina, Фрумкина. That is the line to follow back next.",
+    "She had a brother and two sisters.",
+    "She reached a hundred, and the United States government sent her a letter to mark it."
    ],
-   "years": "about 1924 - 2024",
+   "years": "1925 - 2025",
    "places": [
+    "Yelnya",
     "New York",
     "Brooklyn"
    ]

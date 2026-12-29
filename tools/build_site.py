@@ -51,6 +51,8 @@ def dated(text):
 # person appear here; nothing is guessed from a surname or a region.
 WHERE = {
     "Odessa":        (46.48, 30.72, "Odesa, Ukraine"),
+    "Tula":          (54.20, 37.62, "Tula, Russia"),
+    "Yelnya":        (54.58, 33.18, "Yelnya, Smolensk oblast, Russia"),
     "Dzygovka":      (48.45, 28.27, "Dzyhivka, Vinnytsia oblast, Ukraine"),
     "Kremenchuk":    (49.07, 33.42, "Kremenchuk, Poltava oblast, Ukraine"),
     "Yevpatoria":    (45.19, 33.37, "Yevpatoria, Crimea"),
