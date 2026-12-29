@@ -62,6 +62,28 @@
   #card .rel a{color:#cfd2da;text-decoration:none;border-bottom:1px dotted #555}
   #shut{position:absolute;top:12px;right:14px;background:none;border:0;color:var(--soft);
     font-size:20px;cursor:pointer;line-height:1}
+  /* Everybody, in a list, because hunting on a canvas is no way to find a name. */
+  #who{position:fixed;z-index:8;left:0;top:0;bottom:0;width:290px;background:#0f1115f7;
+    border-right:1px solid var(--line);transform:translateX(-100%);transition:transform .3s cubic-bezier(.2,.7,.3,1);
+    display:flex;flex-direction:column;backdrop-filter:blur(10px)}
+  #who.on{transform:none}
+  #who h3{margin:0;padding:16px 16px 10px;font-size:13px;color:var(--soft);font-weight:600;
+    letter-spacing:.4px;text-transform:uppercase}
+  #who .list{overflow:auto;padding:0 8px 24px;flex:1;-webkit-overflow-scrolling:touch}
+  #who .fam{font-size:11px;color:var(--soft);margin:14px 0 5px 8px;font-weight:700;letter-spacing:.3px}
+  #who button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:none;
+    border:0;color:var(--ink);padding:7px 9px;font-size:14px;cursor:pointer;border-radius:9px}
+  #who button:hover,#who button:focus{background:#1c1f26;outline:none}
+  #who button i{width:9px;height:9px;border-radius:50%;flex:none;font-style:normal}
+  #who button small{color:var(--soft);font-size:11px;margin-left:auto;white-space:nowrap}
+  #tabs{position:fixed;z-index:9;left:16px;top:60px;display:flex;gap:8px;flex-wrap:wrap;max-width:62vw}
+  #tabs button{background:#15181d;border:1px solid var(--line);color:var(--ink);border-radius:999px;
+    padding:6px 13px;font-size:13px;cursor:pointer}
+  #tabs button:hover{border-color:#464a55}
+  #zoom{position:fixed;z-index:9;right:16px;bottom:52px;display:flex;flex-direction:column;gap:6px}
+  #zoom button{width:38px;height:38px;border-radius:11px;background:#15181df2;border:1px solid var(--line);
+    color:var(--ink);font-size:17px;cursor:pointer;line-height:1}
+  #zoom button:hover{border-color:#464a55}
   footer{position:fixed;left:16px;bottom:12px;z-index:5;color:var(--soft);font-size:11px;
     max-width:60vw}
   .keys{position:fixed;right:16px;bottom:12px;z-index:5;display:flex;gap:6px;flex-wrap:wrap;
@@ -72,14 +94,38 @@
     #card{right:8px;left:8px;width:auto;top:auto;bottom:8px;max-height:58vh}
     #find{max-width:150px}
     #hits{right:8px;width:200px}
-    footer{max-width:calc(100% - 32px);bottom:auto;top:66px;font-size:10px;opacity:.75}
+    footer{display:none}
     header{padding-bottom:6px}
+    #tabs{top:auto;bottom:10px;left:10px;right:62px;max-width:none;overflow-x:auto;flex-wrap:nowrap;
+      padding-bottom:2px}
+    #tabs button{white-space:nowrap}
+    #zoom{bottom:58px;right:10px}
+    #who{width:84vw;max-width:320px}
+    #who .list{padding-bottom:64px}
+    #card.on ~ #tabs{display:none}
     .keys{display:none}
   }
 </style>
 </head>
 <body>
 <div id="stage"><svg id="sheet"><g id="world"></g></svg></div>
+
+<aside id="who">
+  <h3>Everybody</h3>
+  <div class="list" id="who-list"></div>
+</aside>
+
+<div id="tabs">
+  <button data-go="list">&#9776; Everybody</button>
+  <button data-go="me">Maximilian</button>
+  <button data-go="angelica">Angelica</button>
+  <button data-go="fit">Whole tree</button>
+</div>
+
+<div id="zoom">
+  <button id="zin" aria-label="Zoom in">+</button>
+  <button id="zout" aria-label="Zoom out">&minus;</button>
+</div>
 
 <header>
   <div>
@@ -100,8 +146,8 @@
 </div>
 
 <footer>
-  Drag to move, pinch or scroll to zoom, tap anybody.
-  Living people are names only, with no dates.
+  Drag to move, scroll to zoom, click anybody. Arrow keys walk the family,
+  / searches. Living people are names only, with no dates.
 </footer>
 <div class="keys" id="legend"></div>
 
@@ -130,6 +176,7 @@ fetch('family.json?v=' + Date.now()).then(r => r.json()).then(d => {
     (d.updated && roomy ? '  ·  updated ' + d.updated : '');
   draw();
   legend();
+  roster();
   fit();
 }).catch(e => {
   document.getElementById('count').textContent = 'Could not load the family.';
@@ -284,6 +331,37 @@ function show(p){
   card.classList.add('on');
 }
 
+/** The list of everyone, oldest generation first, grouped by family. */
+function roster(){
+  const box = document.getElementById('who-list');
+  const order = {};
+  data.people.forEach(p => (order[p.branch] = order[p.branch] || []).push(p));
+  Object.keys(order).forEach(b => {
+    const head = document.createElement('div');
+    head.className = 'fam';
+    head.textContent = b[0] + b.slice(1).toLowerCase();
+    head.style.color = lit(b);
+    box.appendChild(head);
+    order[b].sort((a, c) => a.row - c.row || a.x - c.x).forEach(p => {
+      const btn = document.createElement('button');
+      const dot = document.createElement('i');
+      dot.style.background = hue(p.branch);
+      btn.appendChild(dot);
+      btn.appendChild(document.createTextNode(short(p.name)));
+      const note = document.createElement('small');
+      note.textContent = p.years || (p.living ? '' : p.place || '');
+      btn.appendChild(note);
+      btn.onclick = () => { pick(p.id); centre(p.id); if (window.innerWidth < 760) roll(false); };
+      box.appendChild(btn);
+    });
+  });
+}
+
+function roll(open){
+  const panel = document.getElementById('who');
+  panel.classList.toggle('on', open === undefined ? !panel.classList.contains('on') : open);
+}
+
 function legend(){
   const seen = [...new Set(data.people.map(p => p.branch))];
   const box = document.getElementById('legend');
@@ -350,7 +428,7 @@ stage.addEventListener('pointerup', e => {
   if (drag && !drag.moved){
     const under = document.elementFromPoint(e.clientX, e.clientY);
     const node = under && under.closest ? under.closest('.node') : null;
-    if (node) { pick(node.dataset.id); } else if (!under || !under.closest('#card, header, #hits')) { clear(); }
+    if (node) { pick(node.dataset.id); centre(node.dataset.id); } else if (!under || !under.closest('#card, header, #hits')) { clear(); }
   }
   drag = null; stage.classList.remove('dragging');
 });
@@ -407,7 +485,44 @@ find.addEventListener('input', () => {
   hits.style.display = 'block';
 });
 document.getElementById('shut').onclick = clear;
-document.addEventListener('keydown', e => { if (e.key === 'Escape'){ clear(); hits.style.display = 'none'; } });
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  const go = b.dataset.go;
+  if (go === 'list') return roll();
+  if (go === 'fit') { clear(); roll(false); return fit(); }
+  pick(go); centre(go); roll(false);
+});
+document.getElementById('zin').onclick = () =>
+  zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 1.4);
+document.getElementById('zout').onclick = () =>
+  zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 1 / 1.4);
+
+/* Walking the family with the arrow keys: up to a parent, down to a child,
+   left and right along the people beside you. */
+function step(dir){
+  if (!picked) { pick('me'); centre('me'); return; }
+  const p = by[picked];
+  const up = [p.father, p.mother].filter(q => q && by[q]);
+  const down = data.people.filter(q => q.father === picked || q.mother === picked).map(q => q.id);
+  const beside = [...(p.spouses || []), ...(p.siblings || [])].filter(q => by[q]);
+  let next = null;
+  if (dir === 'ArrowUp') next = up[0];
+  else if (dir === 'ArrowDown') next = down[0];
+  else {
+    const row = data.people.filter(q => q.row === p.row).sort((a, b) => a.x - b.x);
+    const here = row.findIndex(q => q.id === picked);
+    const want = row[here + (dir === 'ArrowRight' ? 1 : -1)];
+    next = (beside.length && dir === 'ArrowRight' && beside.includes(row[here + 1]?.id))
+      ? row[here + 1].id : want && want.id;
+  }
+  if (next) { pick(next); centre(next); }
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape'){ clear(); roll(false); hits.style.display = 'none'; find.blur(); return; }
+  if (document.activeElement === find) return;
+  if (e.key.startsWith('Arrow')){ e.preventDefault(); step(e.key); }
+  if (e.key === '/' ){ e.preventDefault(); find.focus(); }
+  if (e.key === 'f'){ clear(); fit(); }
+});
 window.addEventListener('resize', () => { if (!picked) fit(); });
 </script>
 </body>
