@@ -230,7 +230,14 @@ def main():
                 if j in steps_of:
                     continue
                 steps_of[j] = step
-                fresh = step == 1 or (sideways and step >= SPLIT_DEPTH)
+                # Never cut the line at a brother or sister whose own parents
+                # nobody has named. That sideways step is their only tie to
+                # the rest of the family, and a branch is laid outside the
+                # whole of the line it leaves, so cutting there is what put
+                # Tsilya's family a dozen columns from her brother Grigory
+                # with another family standing in between.
+                rooted = any(by_id[j].get(k) in by_id for k in ("father", "mother"))
+                fresh = step == 1 or (sideways and step >= SPLIT_DEPTH and rooted)
                 line_of[j] = j if fresh else line_of.get(i)
                 nxt.append(j)
         frontier = nxt
@@ -678,6 +685,21 @@ def main():
         for q in by_id[i].get("siblingsNamed", []):
             if q in spots and i < q and not (set(parents(i)) & set(parents(q))):
                 lines.append({"from": i, "to": q, "kind": "sibling"})
+
+    # Brothers and sisters who do share parents were left to the two parent
+    # lines meeting overhead, which is not what anyone looks at: Kirill and
+    # Liza are brother and sister with nothing drawn between them. They are
+    # joined along the row in the order they stand, so four of them make
+    # three links rather than six.
+    drawn = {(l["from"], l["to"]) for l in lines}
+    for mum in people:
+        kids = sorted((k for k in children(mum["id"]) if k in spots),
+                      key=lambda k: spots[k][0])
+        for a, b in zip(kids, kids[1:]):
+            pair = tuple(sorted((a, b)))
+            if pair not in drawn and spots[a][1] == spots[b][1]:
+                drawn.add(pair)
+                lines.append({"from": pair[0], "to": pair[1], "kind": "sibling"})
         for q in by_id[i].get("relatives", []):
             if q in spots and i < q:
                 lines.append({"from": i, "to": q, "kind": "relative"})

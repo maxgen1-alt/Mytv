@@ -87,8 +87,17 @@ class Layout(private val tree: Tree) {
                 reach.forEach { (q, sideways) ->
                     if (q.id !in steps) {
                         steps[q.id] = step
+                        // Never cut the line at a brother or sister whose
+                        // own parents nobody has named. That sideways step is
+                        // their only tie to the rest of the family, and a
+                        // branch is laid outside the whole of the line it
+                        // leaves, so cutting there is what put Tsilya's
+                        // family a dozen columns from her brother Grigory
+                        // with another family standing in between.
+                        val rooted = listOfNotNull(q.father, q.mother)
+                            .any { tree[it] != null }
                         whose[q.id] =
-                            if (step == 1 || (sideways && step >= SPLIT_DEPTH)) q.id
+                            if (step == 1 || (sideways && step >= SPLIT_DEPTH && rooted)) q.id
                             else whose[id]
                         next += q.id
                     }
@@ -373,6 +382,27 @@ class Layout(private val tree: Tree) {
                     if (it > p.id && q != null && !shared) add(Line(p.id, it, Line.Kind.SIBLING))
                 }
                 p.relatives.forEach { if (it > p.id && tree[it] != null) add(Line(p.id, it, Line.Kind.RELATIVE)) }
+            }
+            // Brothers and sisters who do share parents were left to the two
+            // parent lines meeting overhead, which is not what anyone looks
+            // at: Kirill and Liza are brother and sister with nothing drawn
+            // between them. They are joined along the row in the order they
+            // stand, so four of them make three links rather than six.
+            val drawn = map { it.from to it.to }.toMutableSet()
+            tree.people.forEach { mum ->
+                val kids = tree.people
+                    .filter { it.father == mum.id || it.mother == mum.id }
+                    .filter { spots[it.id] != null }
+                    .sortedBy { spots.getValue(it.id).x }
+                kids.zipWithNext { a, b ->
+                    val pair = if (a.id < b.id) a.id to b.id else b.id to a.id
+                    if (pair !in drawn &&
+                        spots.getValue(a.id).row == spots.getValue(b.id).row
+                    ) {
+                        drawn += pair
+                        add(Line(pair.first, pair.second, Line.Kind.SIBLING))
+                    }
+                }
             }
         }
     }
