@@ -2163,7 +2163,39 @@
    ],
    "facts": [
     "Aleksandr's older brother.",
-    "The 1942 evacuation card has him as a pupil, son of Grigori and Sima, living in Odessa before the war."
+    "The 1942 evacuation card has him as a pupil, son of Grigori and Sima, living in Odessa before the war.",
+    "His wife is Maria.",
+    "Their son is Grigoriy, known as Dyadya Zhora."
+   ],
+   "spouses": [
+    "maria-k-br"
+   ]
+  },
+  {
+   "id": "maria-k-br",
+   "name": "Maria Krivosheyeva",
+   "branch": "KRIVOSHEYEV",
+   "living": true,
+   "spouses": [
+    "abram-k-br"
+   ],
+   "facts": [
+    "Abram's wife, so Aleksandr's sister-in-law.",
+    "Grigoriy's mother."
+   ]
+  },
+  {
+   "id": "grigory-zhora",
+   "name": "Grigoriy Abramovich Krivosheyev",
+   "branch": "KRIVOSHEYEV",
+   "living": true,
+   "father": "abram-k-br",
+   "mother": "maria-k-br",
+   "facts": [
+    "Abram and Maria's son, and Valentina's first cousin.",
+    "The family calls him Dyadya Zhora.",
+    "His patronymic, Abramovich, matches his father, and he carries Krivosheyev like the rest of the line.",
+    "He is named for his grandfather Grigory Bard."
    ]
   },
   {
