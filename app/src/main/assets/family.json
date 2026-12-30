@@ -1155,12 +1155,185 @@
   },
   {
    "id": "rosalia-v",
-   "name": "Rosalia Vinogradova",
+   "name": "Rosalia (Rosa) Giller, née Vinogradova",
    "branch": "VINOGRADOV",
    "father": "ilya-v",
    "mother": "anna-v",
    "facts": [
-    "Yakov's sister. She married a Geller and had three children: Sofia, Lubov and a son."
+    "Yakov's sister.",
+    "She married a Giller and had three children: Sofia, Lubov and a son.",
+    "The son's name has never been given."
+   ],
+   "spouses": [
+    "yefim-gil"
+   ]
+  },
+  {
+   "id": "yefim-gil",
+   "name": "Yefim Giller",
+   "branch": "VINOGRADOV",
+   "spouses": [
+    "rosalia-v"
+   ],
+   "facts": [
+    "Rosa's husband, and where the Giller name comes from.",
+    "The family thinks Yefim, but is not certain of his first name."
+   ]
+  },
+  {
+   "id": "sofia-gil",
+   "name": "Sofia Giller",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "father": "yefim-gil",
+   "mother": "rosalia-v",
+   "siblingsNamed": [
+    "luba-lip"
+   ],
+   "facts": [
+    "Rosa's daughter.",
+    "Lubov's sister."
+   ]
+  },
+  {
+   "id": "luba-lip",
+   "name": "Lubov (Luba) Lipps, née Giller",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "father": "yefim-gil",
+   "mother": "rosalia-v",
+   "spouses": [
+    "lazer-lip"
+   ],
+   "siblingsNamed": [
+    "sofia-gil"
+   ],
+   "facts": [
+    "Rosa's daughter.",
+    "Sofia's sister.",
+    "She married Lazer Lipps.",
+    "Nicolas's mother."
+   ]
+  },
+  {
+   "id": "lazer-lip",
+   "name": "Lazer Lipps",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "spouses": [
+    "luba-lip"
+   ],
+   "facts": [
+    "Married to Lubov.",
+    "Nicolas's father."
+   ]
+  },
+  {
+   "id": "nicolas-lip",
+   "name": "Nicolas Lipps",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "father": "lazer-lip",
+   "mother": "luba-lip",
+   "spouses": [
+    "irene-lip"
+   ],
+   "facts": [
+    "Lubov and Lazer's son.",
+    "Julien and Sasha's father."
+   ]
+  },
+  {
+   "id": "irene-lip",
+   "name": "Irene Lipps",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "spouses": [
+    "nicolas-lip"
+   ],
+   "facts": [
+    "Married to Nicolas.",
+    "Julien and Sasha's mother."
+   ]
+  },
+  {
+   "id": "julien-lip",
+   "name": "Julien Lipps",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "father": "nicolas-lip",
+   "mother": "irene-lip",
+   "siblingsNamed": [
+    "sasha-mar"
+   ],
+   "facts": [
+    "Nicolas and Irene's child.",
+    "Sasha's sibling."
+   ]
+  },
+  {
+   "id": "sasha-mar",
+   "name": "Sasha Martin, née Lipps",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "father": "nicolas-lip",
+   "mother": "irene-lip",
+   "spouses": [
+    "lloyd-mar"
+   ],
+   "siblingsNamed": [
+    "julien-lip"
+   ],
+   "facts": [
+    "Nicolas and Irene's daughter.",
+    "Julien's sibling.",
+    "She married Lloyd Martin.",
+    "Mother of twin boys, James and Henry."
+   ]
+  },
+  {
+   "id": "lloyd-mar",
+   "name": "Lloyd Martin",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "spouses": [
+    "sasha-mar"
+   ],
+   "facts": [
+    "Married to Sasha.",
+    "Father of the twins."
+   ]
+  },
+  {
+   "id": "james-mar",
+   "name": "James Martin",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "father": "lloyd-mar",
+   "mother": "sasha-mar",
+   "siblingsNamed": [
+    "henry-mar"
+   ],
+   "facts": [
+    "Sasha and Lloyd's son.",
+    "Henry's twin.",
+    "The youngest person on the tree."
+   ]
+  },
+  {
+   "id": "henry-mar",
+   "name": "Henry Martin",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "father": "lloyd-mar",
+   "mother": "sasha-mar",
+   "siblingsNamed": [
+    "james-mar"
+   ],
+   "facts": [
+    "Sasha and Lloyd's son.",
+    "James's twin.",
+    "The youngest person on the tree."
    ]
   },
   {
@@ -1208,12 +1381,206 @@
   },
   {
    "id": "faina-kal",
-   "name": "Faina Kalinskaya",
+   "name": "Faina (Fanya) Kalinskaya",
    "branch": "VINOGRADOV",
    "father": "abram-kal",
    "mother": "vera-k",
    "facts": [
-    "One of the eleven."
+    "One of the eleven.",
+    "Liza's sister, so Alla's aunt.",
+    "Tanya and Albina's mother."
+   ],
+   "spouses": [
+    "ivan-riga"
+   ]
+  },
+  {
+   "id": "ivan-riga",
+   "name": "Ivan Riga",
+   "branch": "VINOGRADOV",
+   "spouses": [
+    "faina-kal"
+   ],
+   "facts": [
+    "Faina's husband.",
+    "Tanya and Albina's father."
+   ]
+  },
+  {
+   "id": "tanya-riga",
+   "name": "Tanya Riga",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "father": "ivan-riga",
+   "mother": "faina-kal",
+   "spouses": [
+    "lenny-kan"
+   ],
+   "facts": [
+    "Faina and Ivan's daughter.",
+    "She married Lenny Kantorovich.",
+    "Lera and Rita's mother."
+   ],
+   "siblingsNamed": [
+    "albina-lat"
+   ]
+  },
+  {
+   "id": "albina-lat",
+   "name": "Albina Latsinik, née Kalinskaya",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "father": "ivan-riga",
+   "mother": "faina-kal",
+   "spouses": [
+    "alex-lat"
+   ],
+   "siblingsNamed": [
+    "tanya-riga"
+   ],
+   "facts": [
+    "Faina and Ivan's daughter.",
+    "Tanya's sister.",
+    "Katya's mother.",
+    "She carries her mother's surname rather than Riga."
+   ]
+  },
+  {
+   "id": "alex-lat",
+   "name": "Alex Latsinik",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "spouses": [
+    "albina-lat"
+   ],
+   "facts": [
+    "Married to Albina.",
+    "Katya's father."
+   ]
+  },
+  {
+   "id": "katya-lat",
+   "name": "Katya Latsinik",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "father": "alex-lat",
+   "mother": "albina-lat",
+   "facts": [
+    "Albina and Alex's daughter."
+   ]
+  },
+  {
+   "id": "lenny-kan",
+   "name": "Lenny Kantorovich",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "spouses": [
+    "tanya-riga"
+   ],
+   "facts": [
+    "Married to Tanya.",
+    "Lera and Rita's father."
+   ]
+  },
+  {
+   "id": "lera-gin",
+   "name": "Lera Ginsburg, née Kantorovich",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "father": "lenny-kan",
+   "mother": "tanya-riga",
+   "spouses": [
+    "alex-gin"
+   ],
+   "siblingsNamed": [
+    "rita-kra"
+   ],
+   "facts": [
+    "Tanya and Lenny's daughter.",
+    "Rita's sister.",
+    "Philip's mother."
+   ]
+  },
+  {
+   "id": "alex-gin",
+   "name": "Alexander Ginsburg",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "spouses": [
+    "lera-gin"
+   ],
+   "facts": [
+    "Married to Lera.",
+    "Philip's father."
+   ]
+  },
+  {
+   "id": "philip-gin",
+   "name": "Philip Ginsburg",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "father": "alex-gin",
+   "mother": "lera-gin",
+   "facts": [
+    "Lera and Alexander's son."
+   ]
+  },
+  {
+   "id": "rita-kra",
+   "name": "Rita Kraft, née Kantorovich",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "father": "lenny-kan",
+   "mother": "tanya-riga",
+   "spouses": [
+    "lenny-x",
+    "tommy-kra"
+   ],
+   "siblingsNamed": [
+    "lera-gin"
+   ],
+   "facts": [
+    "Tanya and Lenny's daughter.",
+    "Lera's sister.",
+    "Isabelle's mother.",
+    "She married Tommy Kraft. Isabelle is from her first marriage."
+   ]
+  },
+  {
+   "id": "lenny-x",
+   "name": "Lenny",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "spouses": [
+    "rita-kra"
+   ],
+   "facts": [
+    "Rita's first husband.",
+    "Isabelle's father.",
+    "Nobody has given his surname."
+   ]
+  },
+  {
+   "id": "tommy-kra",
+   "name": "Tommy Kraft",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "spouses": [
+    "rita-kra"
+   ],
+   "facts": [
+    "Married to Rita."
+   ]
+  },
+  {
+   "id": "isabelle-x",
+   "name": "Isabelle",
+   "branch": "VINOGRADOV",
+   "living": true,
+   "father": "lenny-x",
+   "mother": "rita-kra",
+   "facts": [
+    "Rita's daughter, from her first marriage."
    ]
   },
   {

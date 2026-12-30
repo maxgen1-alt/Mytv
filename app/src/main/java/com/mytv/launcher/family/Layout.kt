@@ -101,13 +101,15 @@ class Layout(private val tree: Tree) {
     /** Lines ranked by how close they come to the couple: nearest against the
      *  middle, most distant out at the edge. Ties break on the name so the
      *  drawing is the same from one build to the next. */
-    private val lineRank: Map<String?, Pair<Int, String>> by lazy {
-        val out = HashMap<String?, Pair<Int, String>>()
-        unitLine.values.filterNotNull().distinct().forEach { ln ->
-            out[ln] = (units.indices.filter { unitLine[it] == ln }
-                .minOf { unitSteps.getValue(it) }) to ln
-        }
-        out[null] = -1 to ""
+    private val lineRank: Map<String?, Int> by lazy {
+        val out = HashMap<String?, Int>()
+        unitLine.values.filterNotNull().distinct()
+            .sortedWith(compareBy(
+                { ln -> units.indices.filter { unitLine[it] == ln }
+                    .minOf { unitSteps.getValue(it) } },
+                { it }))
+            .forEachIndexed { i, ln -> out[ln] = i + 1 }
+        out[null] = 0
         out
     }
 
@@ -162,9 +164,11 @@ class Layout(private val tree: Tree) {
         // of their own line, so this is the structure they work within rather
         // than something they can quietly undo.
         rows.values.forEach { line ->
-            val seeded = line.sortedWith(compareBy(
-                { lineOrder(it).first }, { lineOrder(it).second },
-                { unitSteps.getValue(it) }, { it }))
+            fun seed(flip: Int) = compareBy<Int>(
+                { flip * lineOrder(it) }, { flip * unitSteps.getValue(it) }, { it })
+            val seeded = line.filter { sideOf(it) < 0 }.sortedWith(seed(-1)) +
+                line.filter { sideOf(it) == 0 } +
+                line.filter { sideOf(it) > 0 }.sortedWith(seed(1))
             line.clear()
             line += seeded
         }
@@ -186,11 +190,18 @@ class Layout(private val tree: Tree) {
                 // by row and yet shuffles the lines into a different order in
                 // every row, so a reader following one family down the page
                 // keeps losing it.
-                val by = compareBy<Int>(
-                    { lineOrder(it).first }, { lineOrder(it).second },
-                    { unitSteps.getValue(it) }, { key.getValue(it) }, { it })
-                val left = line.filter { sideOf(it) < 0 }.sortedWith(by)
-                val right = line.filter { sideOf(it) > 0 }.sortedWith(by)
+                // Line and depth are mirrored on the left, because pack()
+                // lays that half out from the middle outwards: its last unit
+                // is the one touching the couple. Sorting both halves the
+                // same way put the closest relatives furthest out on the
+                // left, which is how Maximilian's own parents ended up
+                // sixteen columns from him. The parents' position does not
+                // flip; it is a real coordinate, and larger means righter.
+                fun by(flip: Int) = compareBy<Int>(
+                    { flip * lineOrder(it) }, { flip * unitSteps.getValue(it) },
+                    { key.getValue(it) }, { it })
+                val left = line.filter { sideOf(it) < 0 }.sortedWith(by(-1))
+                val right = line.filter { sideOf(it) > 0 }.sortedWith(by(1))
                 val hasRoot = rootUnit in line
                 line.clear()
                 line += left
@@ -268,8 +279,14 @@ class Layout(private val tree: Tree) {
                 listOfNotNull(p.father, p.mother).forEach { parent ->
                     if (tree[parent] != null) add(Line(parent, p.id, Line.Kind.PARENT))
                 }
-                units[unitOf.getValue(p.id)].members.let { m ->
-                    if (m.size == 2 && m[0] == p.id) add(Line(m[0], m[1], Line.Kind.COUPLE))
+                // Every marriage gets a line, not only the one whose spouse
+                // happens to share the drawing unit. A person married twice
+                // has just one partner standing beside them, and the other
+                // was left with no line to anyone at all. The web build has
+                // always drawn all of them; this is the Kotlin side catching
+                // up, found when Rita's second husband appeared unattached.
+                p.spouses.forEach {
+                    if (it > p.id && tree[it] != null) add(Line(p.id, it, Line.Kind.COUPLE))
                 }
                 p.siblingsNamed.forEach { if (it > p.id && tree[it] != null) add(Line(p.id, it, Line.Kind.SIBLING)) }
                 p.relatives.forEach { if (it > p.id && tree[it] != null) add(Line(p.id, it, Line.Kind.RELATIVE)) }

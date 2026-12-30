@@ -234,15 +234,23 @@ def main():
     # Rank the family's lines by how close they come to the couple, so the
     # nearest line sits against the middle and the most distant out at the
     # edge. Ties break on the name, so the drawing is stable between builds.
-    line_rank = {}
-    for ln in {unit_line[u] for u in range(len(units))} - {None}:
-        line_rank[ln] = (min(unit_steps[u] for u in range(len(units))
-                             if unit_line[u] == ln), ln)
-    line_rank[None] = (-1, "")
+    line_rank = {ln: i + 1 for i, ln in enumerate(sorted(
+        {unit_line[u] for u in range(len(units))} - {None},
+        key=lambda ln: (min(unit_steps[u] for u in range(len(units))
+                            if unit_line[u] == ln), ln)))}
+    line_rank[None] = 0
 
     def line_key(u):
-        """Where a unit belongs: its line first, then its depth along it."""
-        return (line_rank[unit_line[u]], unit_steps[u], u)
+        """Where a unit belongs: its line first, then its depth along it.
+
+        Mirrored on the left, because pack() lays a row out from the middle
+        outwards in both directions, so the last unit of the left half is the
+        one touching the couple. Sorting both halves the same way put the
+        closest relatives furthest out on the left, which is how Maximilian's
+        own parents ended up sixteen columns from him.
+        """
+        flip = -1 if unit_side(u) < 0 else 1
+        return (flip * line_rank[unit_line[u]], flip * unit_steps[u], u)
 
     # Seed every row with the lines in that order and, inside each line, the
     # closest relatives first. Starting here matters more than it looks: the
@@ -385,14 +393,21 @@ def main():
         page keeps losing it. Sorting inside each line costs a few crossings and
         buys a tree that can actually be followed.
         """
-        def rank(u):
+        def rank(u, flip):
             # Depth decides the order inside a line and the parents' position
             # only breaks ties. The other way round, which was tried first,
             # leaves depth as a tiebreak that almost never gets consulted, and
             # the most distant cousin keeps drifting back to the middle.
-            return (line_rank[unit_line[u]], unit_steps[u], key[u], u)
-        left = sorted([u for u in rows[g] if unit_side(u) < 0], key=rank)
-        right = sorted([u for u in rows[g] if unit_side(u) > 0], key=rank)
+            #
+            # Line and depth flip on the left half so both halves run from
+            # close to distant as they leave the middle. The parents' position
+            # does not flip: it is a real coordinate, and larger always means
+            # further right.
+            return (flip * line_rank[unit_line[u]], flip * unit_steps[u], key[u], u)
+        left = sorted([u for u in rows[g] if unit_side(u) < 0],
+                      key=lambda u: rank(u, -1))
+        right = sorted([u for u in rows[g] if unit_side(u) > 0],
+                       key=lambda u: rank(u, 1))
         has_root = root_unit in rows[g]
         rows[g] = left + ([root_unit] if has_root else []) + right
 
