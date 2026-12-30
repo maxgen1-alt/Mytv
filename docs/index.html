@@ -191,6 +191,10 @@ const stage = document.getElementById('stage');
 const sheet = document.getElementById('sheet');
 const world = document.getElementById('world');
 let data = null, by = {}, picked = null, kin = new Set();
+// Everybody, always, whatever is on screen. A side of the family is drawn
+// from its own arrangement and holds only its own people, but the card, the
+// list and the search should still know the whole family.
+let ALL = [], ALLBY = {}, laid = null;
 let view = {x:0, y:0, k:1};
 
 const hue   = b => getComputedStyle(document.documentElement).getPropertyValue('--'+b).trim() || '#c8cbd6';
@@ -202,12 +206,14 @@ const first = n => short(n).split(' ')[0];
 
 fetch('family.json?v=' + Date.now()).then(r => r.json()).then(d => {
   data = d;
-  d.people.forEach(p => by[p.id] = p);
+  ALL = d.people;
+  d.people.forEach(p => { by[p.id] = p; ALLBY[p.id] = p; });
   // The date wraps onto a second line on a phone and collides with the hint.
   const roomy = window.innerWidth >= 760;
   document.getElementById('count').textContent =
     d.people.length + ' people  ·  ' + d.rows + ' generations' +
     (d.updated && roomy ? '  ·  updated ' + d.updated : '');
+  data.wholeLines = d.lines;
   draw();
   legend();
   roster();
@@ -225,6 +231,29 @@ function ancestorsOf(id){
     [p.father, p.mother].forEach(q => { if (q && by[q] && !found.has(q)){ found.add(q); todo.push(q); } });
   }
   return found;
+}
+
+/* Each side of the family is laid out for itself, not fished out of the
+   whole tree and lit up. Fading the rest left a side spread across the full
+   width with strangers standing in every gap and all the same lines crossing
+   it, so no view was ever simpler than all 153 people at once. */
+function useLayout(name){
+  const want = name && data.views && data.views[name] ? name : null;
+  if (want === laid) return false;
+  laid = want;
+  if (!want){
+    data.people = ALL;
+    data.lines = data.wholeLines;
+  } else {
+    const v = data.views[want];
+    data.people = ALL.filter(p => v.at[p.id])
+      .map(p => Object.assign({}, p, {x: v.at[p.id][0], row: v.at[p.id][1]}));
+    data.lines = v.lines;
+  }
+  by = {};
+  data.people.forEach(p => by[p.id] = p);
+  draw();
+  return true;
 }
 
 function draw(){
@@ -369,7 +398,7 @@ function show(p){
     ['Parents', [p.father, p.mother].filter(q => q && by[q])],
     ['Married', p.spouses || []],
     ['Brothers and sisters', p.siblings || []],
-    ['Children', data.people.filter(q => q.father === p.id || q.mother === p.id).map(q => q.id)],
+    ['Children', ALL.filter(q => q.father === p.id || q.mother === p.id).map(q => q.id)],
   ];
   groups.forEach(([title, ids]) => {
     if (!ids.length) return;
@@ -398,7 +427,7 @@ function show(p){
 function roster(){
   const box = document.getElementById('who-list');
   const order = {};
-  data.people.forEach(p => (order[p.branch] = order[p.branch] || []).push(p));
+  ALL.forEach(p => (order[p.branch] = order[p.branch] || []).push(p));
   Object.keys(order).forEach(b => {
     const head = document.createElement('div');
     head.className = 'fam';
@@ -537,7 +566,7 @@ find.addEventListener('input', () => {
   const q = find.value.trim().toLowerCase();
   hits.textContent = '';
   if (q.length < 2){ hits.style.display = 'none'; return; }
-  const found = data.people.filter(p => p.name.toLowerCase().includes(q)).slice(0, 12);
+  const found = ALL.filter(p => p.name.toLowerCase().includes(q)).slice(0, 12);
   if (!found.length){ hits.style.display = 'none'; return; }
   found.forEach(p => {
     const b = document.createElement('button');
@@ -559,6 +588,7 @@ const ALBUM = {
    faded, the view framed around them, and the family photograph alongside. */
 function branch(side){
   picked = null;
+  useLayout(side);
   kin = new Set(data.people.filter(p => p.side === side).map(p => p.id));
   document.querySelectorAll('.node').forEach(n => {
     const mine = kin.has(n.dataset.id);
@@ -623,6 +653,7 @@ document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
   const go = b.dataset.go;
   if (go === 'list') return roll();
   if (go === 'his' || go === 'hers') { roll(false); return branch(go); }
+  useLayout(null);
   album(null);
   if (go === 'fit') { clear(); roll(false); return fit(); }
   pick(go); centre(go); roll(false);

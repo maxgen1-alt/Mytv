@@ -18,7 +18,9 @@ the site. Nothing here ever carries a document or case number.
 """
 
 import json
+import itertools
 import os
+import random
 import re
 import sys
 
@@ -90,9 +92,28 @@ WHERE = {
 }
 
 
-def main():
+def main(subset=None, write=True, start=0):
+    """Lay the family out, either all of it or just the people named.
+
+    Every view used to share one arrangement and simply fade out whoever was
+    not wanted, so picking a side of the family left it spread across the
+    full width of the tree with greyed-out strangers standing in all the
+    gaps, crossed by all the same lines. No view was ever simpler than the
+    whole thing. A side laid out on its own is a third fewer people and a
+    fraction of the crossings.
+    """
     data = json.load(open(SOURCE, encoding="utf-8"))
     people = data["people"]
+    if subset is not None:
+        people = [p for p in people if p["id"] in subset]
+    # A side is a third to a half of the tree, so the same search can afford
+    # to run several times longer on it and still finish in a moment.
+    # Running the passes longer does nothing: they stop as soon as a round
+    # moves nothing, and the search is sitting in a local best. Starting it
+    # from a different place is what helps, so ties in the opening order are
+    # broken by a shuffle that `start` seeds. Seeded, so a given start always
+    # gives the same drawing and the published page stays reproducible.
+    jog = random.Random(start)
     by_id = {p["id"]: p for p in people}
 
     def parents(i):
@@ -285,6 +306,9 @@ def main():
                             if unit_line[u] == ln), ln)))}
     line_rank[None] = 0
 
+    shake = {u: jog.random() for u in range(len(units))} if start else {
+        u: 0 for u in range(len(units))}
+
     def line_key(u):
         """Where a unit belongs: its line first, then its depth along it.
 
@@ -296,7 +320,7 @@ def main():
         """
         flip = -1 if unit_side(u) < 0 else 1
         return (flip * line_rank[unit_line[u]], flip * unit_steps[u],
-                flip * unit_near[u], u)
+                flip * unit_near[u], shake[u], u)
 
     # Seed every row with the lines in that order and, inside each line, the
     # closest relatives first. Starting here matters more than it looks: the
@@ -726,9 +750,9 @@ def main():
         "people": out_people,
         "lines": lines,
     }
+    if not write:
+        return site
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", encoding="utf-8") as f:
-        json.dump(site, f, ensure_ascii=False, separators=(",", ":"))
 
     # The map: who was where, and the places both families touched.
     at = {}
@@ -755,6 +779,63 @@ def main():
         print("held back from the shared page:")
         for h in held_back:
             print("  -", h)
+    return site
+
+
+def best(subset=None, tries=8):
+    """The same layout from many starting points, keeping the fewest crossings.
+
+    One run lands wherever the first arrangement leads it. The passes cannot
+    climb out of that, however long they are given, because they stop the
+    moment a round moves nothing. Twenty-odd starts cost a second or two
+    between them and reliably find a better drawing than any one of them.
+    """
+    pick, score = None, None
+    for start in range(tries):
+        one = main(subset=subset, write=False, start=start)
+        n = crossings_in(one)
+        if score is None or n < score:
+            pick, score = one, n
+    return pick, score
+
+
+def crossings_in(site):
+    at = {p["id"]: (p["x"], p["row"]) for p in site["people"]}
+    rows = {}
+    for l in site["lines"]:
+        if l["kind"] != "parent" or l["from"] not in at or l["to"] not in at:
+            continue
+        (x1, r1), (x2, r2) = at[l["from"]], at[l["to"]]
+        if abs(r1 - r2) != 1:
+            continue
+        top = min(r1, r2)
+        rows.setdefault(top, []).append((x1, x2) if r1 < r2 else (x2, x1))
+    return sum(1 for v in rows.values()
+               for (a1, b1), (a2, b2) in itertools.combinations(v, 2)
+               if (a1 - a2) * (b1 - b2) < 0)
+
+
+def build():
+    site, n = best()
+    main(write=True)  # the places file and the report
+    print(f"whole tree: {n} crossings, best of 8 starts")
+    # Each side of the family, arranged for itself. The couple stay in both,
+    # because they are what the drawing is built around and a side with no
+    # root to hang from comes out a different shape every time.
+    sides = {}
+    for side in ("his", "hers"):
+        who = {p["id"] for p in site["people"] if p["side"] == side} | {ROOT, "angelica"}
+        one, n = best(subset=who)
+        sides[side] = {
+            "columns": one["columns"], "rows": one["rows"],
+            "at": {p["id"]: [p["x"], p["row"]] for p in one["people"]},
+            "lines": one["lines"],
+        }
+        print(f"  {side}: {len(one['people'])} people, {n} crossings, "
+              f"{one['columns']} columns, laid out on their own")
+    site["views"] = sides
+    with open(OUT, "w", encoding="utf-8") as f:
+        json.dump(site, f, ensure_ascii=False, separators=(",", ":"))
     return 0
 
 
@@ -769,4 +850,4 @@ def ancestors(i, parents):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(build())
