@@ -417,8 +417,10 @@
     "eugene-idel"
    ],
    "facts": [
-    "Maximilian's cousin."
-   ]
+    "Maximilian's cousin.",
+    "One of the family he is closest to."
+   ],
+   "near": true
   },
   {
    "id": "eugene-idel",
@@ -1533,8 +1535,8 @@
    "father": "lenny-kan",
    "mother": "tanya-riga",
    "spouses": [
-    "lenny-x",
-    "tommy-kra"
+    "tommy-kra",
+    "lenny-x"
    ],
    "siblingsNamed": [
     "lera-gin"
@@ -1543,7 +1545,8 @@
     "Tanya and Lenny's daughter.",
     "Lera's sister.",
     "Isabelle's mother.",
-    "She married Tommy Kraft. Isabelle is from her first marriage."
+    "Married to Tommy Kraft.",
+    "Isabelle is from her first marriage, which ended in divorce."
    ]
   },
   {
@@ -1555,8 +1558,8 @@
     "rita-kra"
    ],
    "facts": [
-    "Rita's first husband.",
-    "Isabelle's father.",
+    "Rita's first husband, and Isabelle's father.",
+    "The marriage ended in divorce.",
     "Nobody has given his surname."
    ]
   },

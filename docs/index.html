@@ -247,10 +247,20 @@ function draw(){
         class:'edge', 'data-from':l.from, 'data-to':l.to});
       edges.append(glow, path);
     } else {
+      // Each kind of tie gets its own look, so you can tell at a glance what
+      // joins two people: a marriage that holds is a thick solid bar, one
+      // that ended is thin and broken, brothers and sisters are dotted, and
+      // anything looser is long dashes.
+      const look = {
+        couple:   {w: 3.4, o: .85, dash: null},
+        former:   {w: 1.8, o: .40, dash: '3 6'},
+        sibling:  {w: 2.2, o: .55, dash: '1 5'},
+        relative: {w: 1.8, o: .30, dash: '6 7'},
+      }[l.kind] || {w: 1.8, o: .3, dash: null};
       const line = mk('line', {x1:cx(a), y1:cy(a), x2:cx(b), y2:cy(b), stroke:colour,
-        'stroke-width': l.kind === 'couple' ? 3.2 : 1.8, opacity: l.kind === 'couple' ? .8 : .3,
-        class:'edge'});
-      if (l.kind === 'relative') line.setAttribute('stroke-dasharray', '6 7');
+        'stroke-width': look.w, opacity: look.o, class:'edge'});
+      if (look.dash) line.setAttribute('stroke-dasharray', look.dash);
+      if (l.kind === 'sibling') line.setAttribute('stroke-linecap', 'round');
       edges.appendChild(line);
     }
   });

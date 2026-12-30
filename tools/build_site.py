@@ -33,8 +33,13 @@ GAP = 0.5
 ORDERING_PASSES = 30
 SWAP_PASSES = 12
 SIBLING_WEIGHT = 0.8
-REACH_WEIGHT = 0.8
+REACH_WEIGHT = 0.4
 LINE_WEIGHT = 1.0
+ELBOW_WEIGHT = 0
+ELBOW_SEATS = 3
+SPLIT_DEPTH = 4
+ELBOW_OK = 4
+RUN_PASSES = 8
 REACH_FREE = 3.0
 NUDGE_PASSES = 40
 
@@ -209,20 +214,38 @@ def main():
         step += 1
         nxt = []
         for i in frontier:
-            for j in parents(i) + children(i) + partners(i) + siblings(i):
+            # A cousin branch that leaves the trunk far from the couple starts
+            # a line of its own. Going up to an ancestor and then sideways to
+            # their brother or sister is how such a branch departs, so that is
+            # where the line is cut. Only when it departs deep, though:
+            # cutting at every sibling step, which was tried, shatters the
+            # near family into a dozen tiny lines and the drawing falls apart.
+            # Cutting nowhere is what left the Vekslers on Maximilian's
+            # father's line, ranked as close to the middle as he is, standing
+            # at his elbow in the couple's own row.
+            for j, sideways in ([(j, False) for j in parents(i)]
+                                + [(j, False) for j in children(i)]
+                                + [(j, False) for j in partners(i)]
+                                + [(j, True) for j in siblings(i)]):
                 if j in steps_of:
                     continue
                 steps_of[j] = step
-                line_of[j] = j if step == 1 else line_of.get(i)
+                fresh = step == 1 or (sideways and step >= SPLIT_DEPTH)
+                line_of[j] = j if fresh else line_of.get(i)
                 nxt.append(j)
         frontier = nxt
     # A unit takes the line and the step count of whichever member is closest,
     # so a spouse married in is placed by the relative they came with.
-    unit_line, unit_steps = {}, {}
+    unit_line, unit_steps, unit_near = {}, {}, {}
     for u, members in enumerate(units):
         best = min(members, key=lambda m: steps_of.get(m, 10 ** 6))
         unit_line[u] = line_of.get(best)
         unit_steps[u] = steps_of.get(best, 10 ** 6)
+        # Two first cousins are the same distance away and the drawing has no
+        # way to prefer one. Where Maximilian has said which of them he is
+        # actually closer to, that settles the tie and nothing else; it never
+        # moves anyone past a nearer relative.
+        unit_near[u] = 0 if any(by_id[m].get("near") for m in members) else 1
 
     for u, members in enumerate(units):
         rows.setdefault(max(gen[m] for m in members), []).append(u)
@@ -250,7 +273,8 @@ def main():
         own parents ended up sixteen columns from him.
         """
         flip = -1 if unit_side(u) < 0 else 1
-        return (flip * line_rank[unit_line[u]], flip * unit_steps[u], u)
+        return (flip * line_rank[unit_line[u]], flip * unit_steps[u],
+                flip * unit_near[u], u)
 
     # Seed every row with the lines in that order and, inside each line, the
     # closest relatives first. Starting here matters more than it looks: the
@@ -349,6 +373,32 @@ def main():
                            if pts[a][1] > pts[b][1])
         return bad
 
+    def elbow_disorder():
+        """Distant relatives sitting in the seats right beside the couple.
+
+        Scoring the whole row by depth, which was tried, does fix the elbow
+        but pays far too much for it: it has an opinion about every pair of
+        people in every row, and the drawing has to bend all over to satisfy
+        it. The actual complaint is narrow. It is about the handful of seats
+        either side of Maximilian and Angelica, which is all anyone reads as
+        "who is close to them". So only those are scored, and only for being
+        further away than a first cousin.
+        """
+        if root_unit not in x:
+            return 0
+        here = middle(root_unit)
+        bad = 0
+        for g in rows:
+            for side in (-1, 1):
+                near = sorted((abs(middle(u) - here), unit_steps[u])
+                              for u in rows[g]
+                              if u != root_unit and u in x
+                              and unit_side(u) == side
+                              and unit_steps[u] < 10 ** 6)
+                for _, steps in near[:ELBOW_SEATS]:
+                    bad += max(0, steps - ELBOW_OK)
+        return bad
+
     def parent_reach():
         """How far a child sits from its own parents.
 
@@ -374,7 +424,8 @@ def main():
         return (total_crossings()
                 + SIBLING_WEIGHT * sibling_spread()
                 + REACH_WEIGHT * parent_reach()
-                + LINE_WEIGHT * line_disorder())
+                + LINE_WEIGHT * line_disorder()
+                + ELBOW_WEIGHT * elbow_disorder())
 
     def snapshot():
         return {g: list(rows[g]) for g in rows}
@@ -403,7 +454,8 @@ def main():
             # close to distant as they leave the middle. The parents' position
             # does not flip: it is a real coordinate, and larger always means
             # further right.
-            return (flip * line_rank[unit_line[u]], flip * unit_steps[u], key[u], u)
+            return (flip * line_rank[unit_line[u]], flip * unit_steps[u],
+                    flip * unit_near[u], key[u], u)
         left = sorted([u for u in rows[g] if unit_side(u) < 0],
                       key=lambda u: rank(u, -1))
         right = sorted([u for u in rows[g] if unit_side(u) > 0],
@@ -473,6 +525,49 @@ def main():
                     pack(g)
         if not moved:
             break
+    def runs_of(line):
+        """The row cut into unbroken stretches of one family line per side."""
+        out, i = [], 0
+        while i < len(line):
+            j = i
+            while (j + 1 < len(line)
+                   and line[j + 1] != root_unit and line[i] != root_unit
+                   and unit_line[line[j + 1]] == unit_line[line[i]]
+                   and unit_side(line[j + 1]) == unit_side(line[i])):
+                j += 1
+            out.append(line[i:j + 1])
+            i = j + 1
+        return out
+
+    for _ in range(RUN_PASSES):
+        moved = False
+        for g in order:
+            blocks = runs_of(rows[g])
+            for b in range(len(blocks)):
+                run = blocks[b]
+                if run == [root_unit] or unit_line[run[0]] is None:
+                    continue
+                rest = [blk for k, blk in enumerate(blocks) if k != b]
+                for at in range(len(rest) + 1):
+                    # Only among blocks on the same side, and never across the
+                    # couple, who hold the middle of the drawing.
+                    nxt = rest[:at] + [run] + rest[at:]
+                    trial = [u for blk in nxt for u in blk]
+                    if [unit_side(u) for u in trial] != sorted(
+                            unit_side(u) for u in trial):
+                        continue
+                    before = list(rows[g])
+                    rows[g] = trial
+                    pack(g)
+                    if cost() < best_cost - 1e-9:
+                        best_cost, moved = cost(), True
+                        blocks = runs_of(rows[g])
+                        break
+                    rows[g] = before
+                    pack(g)
+        if not moved:
+            break
+
     for g in order:
         pack(g)
     for turn in range(NUDGE_PASSES):
@@ -567,7 +662,22 @@ def main():
             lines.append({"from": q, "to": i, "kind": "parent"})
         for q in partners(i):
             if q in spots and i < q:
-                lines.append({"from": i, "to": q, "kind": "couple"})
+                # A marriage that ended is drawn differently from one that
+                # holds. Whoever is listed first is the current spouse, so if
+                # either side has the other further down their list, that
+                # marriage is a former one.
+                former = (q in by_id[i].get("spouses", [])[1:]
+                          or i in by_id[q].get("spouses", [])[1:])
+                lines.append({"from": i, "to": q,
+                              "kind": "former" if former else "couple"})
+        # Brothers and sisters named without their parents being known had no
+        # line at all, which is how Tsilya's whole family came to sit off to
+        # one side joined to nothing: her brother Grigory is the only link to
+        # the rest of the tree and it was never drawn. Where the parents are
+        # known the parent lines already join them, so this adds nothing.
+        for q in by_id[i].get("siblingsNamed", []):
+            if q in spots and i < q and not (set(parents(i)) & set(parents(q))):
+                lines.append({"from": i, "to": q, "kind": "sibling"})
         for q in by_id[i].get("relatives", []):
             if q in spots and i < q:
                 lines.append({"from": i, "to": q, "kind": "relative"})

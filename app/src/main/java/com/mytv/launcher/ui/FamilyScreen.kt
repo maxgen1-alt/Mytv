@@ -57,6 +57,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -373,6 +374,21 @@ private fun TreeLines(
                         drawCircle(bright.copy(alpha = 0.85f * fade), radius = 3.4f, center = on)
                     }
                 }
+                // A marriage that ended: thin and broken, so it reads at a
+                // glance as something that was rather than something that is.
+                Layout.Line.Kind.FORMER -> drawLine(
+                    colour, a, b, strokeWidth = if (lit) 1.9f else 1.2f,
+                    alpha = if (lit) 0.45f else 0.12f,
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f, 11f)),
+                )
+                // Brothers and sisters: dotted, and rounded so the dots read
+                // as beads rather than dashes.
+                Layout.Line.Kind.SIBLING -> drawLine(
+                    colour, a, b, strokeWidth = if (lit) 2.4f else 1.4f,
+                    alpha = if (lit) 0.6f else 0.14f,
+                    cap = StrokeCap.Round,
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.1f, 9f)),
+                )
                 else -> drawLine(colour, a, b, strokeWidth = 2f, pathEffect = dash)
             }
         }

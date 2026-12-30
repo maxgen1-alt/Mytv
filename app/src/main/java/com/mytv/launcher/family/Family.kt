@@ -57,6 +57,10 @@ data class Person(
     val photo: String? = null,
     /** Set only where Max named this living person's photograph himself. */
     val photoShared: Boolean = false,
+    /** Maximilian's own word that he is close to this person. Two first
+     *  cousins are the same distance away and the drawing cannot prefer one;
+     *  this settles that tie and nothing else. */
+    val near: Boolean = false,
     /** A photograph added later, loaded over the network. */
     val photoUrl: String? = null,
 ) {
@@ -234,6 +238,7 @@ object Family {
         facts = o.strings("facts"),
         photo = o.optStringOrNull("photo"),
         photoShared = o.optBoolean("photoShared"),
+        near = o.optBoolean("near"),
         photoUrl = o.optStringOrNull("photoUrl"),
     )
 

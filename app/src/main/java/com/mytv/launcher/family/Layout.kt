@@ -28,7 +28,10 @@ class Layout(private val tree: Tree) {
     data class Spot(val x: Float, val row: Int)
 
     data class Line(val from: String, val to: String, val kind: Kind) {
-        enum class Kind { PARENT, COUPLE, SIBLING, RELATIVE }
+        /** FORMER is a marriage that has ended, drawn apart from one that
+         *  holds. SIBLING joins a brother and sister whose parents nobody has
+         *  named, which is the only case where no other line already does. */
+        enum class Kind { PARENT, COUPLE, FORMER, SIBLING, RELATIVE }
     }
 
     private val units: List<Unit>
@@ -71,11 +74,22 @@ class Layout(private val tree: Tree) {
             val next = ArrayList<String>()
             frontier.forEach { id ->
                 val p = tree[id] ?: return@forEach
-                (tree.parents(p) + tree.children(p) +
-                    tree.partners(p) + tree.siblings(p)).forEach { q ->
+                // A cousin branch that leaves the trunk far from the couple
+                // starts a line of its own: going up to an ancestor and then
+                // sideways to their brother or sister is how such a branch
+                // departs. Only when it departs deep, though. Cutting at every
+                // sibling step shatters the near family into tiny lines and
+                // the drawing falls apart; cutting nowhere left the Vekslers
+                // on Maximilian's father's line, ranked as close to the middle
+                // as he is, standing at his elbow in the couple's own row.
+                val reach = (tree.parents(p) + tree.children(p) + tree.partners(p))
+                    .map { it to false } + tree.siblings(p).map { it to true }
+                reach.forEach { (q, sideways) ->
                     if (q.id !in steps) {
                         steps[q.id] = step
-                        whose[q.id] = if (step == 1) q.id else whose[id]
+                        whose[q.id] =
+                            if (step == 1 || (sideways && step >= SPLIT_DEPTH)) q.id
+                            else whose[id]
                         next += q.id
                     }
                 }
@@ -95,6 +109,14 @@ class Layout(private val tree: Tree) {
     private val unitSteps: Map<Int, Int> by lazy {
         units.indices.associateWith { u ->
             units[u].members.mapNotNull { walk.second[it] }.minOrNull() ?: FAR
+        }
+    }
+
+    /** 0 where Maximilian has said he is close to someone in this unit. Used
+     *  only to settle ties between relatives the same distance away. */
+    private val unitNear: Map<Int, Int> by lazy {
+        units.indices.associateWith { u ->
+            if (units[u].members.any { tree[it]?.near == true }) 0 else 1
         }
     }
 
@@ -165,7 +187,8 @@ class Layout(private val tree: Tree) {
         // than something they can quietly undo.
         rows.values.forEach { line ->
             fun seed(flip: Int) = compareBy<Int>(
-                { flip * lineOrder(it) }, { flip * unitSteps.getValue(it) }, { it })
+                { flip * lineOrder(it) }, { flip * unitSteps.getValue(it) },
+                { flip * unitNear.getValue(it) }, { it })
             val seeded = line.filter { sideOf(it) < 0 }.sortedWith(seed(-1)) +
                 line.filter { sideOf(it) == 0 } +
                 line.filter { sideOf(it) > 0 }.sortedWith(seed(1))
@@ -199,7 +222,7 @@ class Layout(private val tree: Tree) {
                 // flip; it is a real coordinate, and larger means righter.
                 fun by(flip: Int) = compareBy<Int>(
                     { flip * lineOrder(it) }, { flip * unitSteps.getValue(it) },
-                    { key.getValue(it) }, { it })
+                    { flip * unitNear.getValue(it) }, { key.getValue(it) }, { it })
                 val left = line.filter { sideOf(it) < 0 }.sortedWith(by(-1))
                 val right = line.filter { sideOf(it) > 0 }.sortedWith(by(1))
                 val hasRoot = rootUnit in line
@@ -256,6 +279,48 @@ class Layout(private val tree: Tree) {
             }
             if (!moved) return@repeat
         }
+
+        // Move a whole family line as a block. A unit may only be relocated
+        // within its own line, so a line holding a single unit in some row
+        // could never move at all, whatever the cost said: that is why the
+        // Vekslers sat at the couple's elbow and no weight would shift them.
+        // Sliding an entire run to another run's boundary cannot split any
+        // line, so contiguity survives by construction, and the cost decides
+        // whether it is worth doing rather than a rule imposing it.
+        repeat(RUN_PASSES) {
+            var moved = false
+            order.forEach { row ->
+                val line = rows.getValue(row)
+                var blocks = runsOf(line)
+                var b = 0
+                while (b < blocks.size) {
+                    val run = blocks[b]
+                    if (run.size == 1 && run[0] == rootUnit || unitLine[run[0]] == null) {
+                        b++; continue
+                    }
+                    val rest = blocks.filterIndexed { k, _ -> k != b }
+                    var landed = false
+                    for (at in 0..rest.size) {
+                        val trial = (rest.take(at) + listOf(run) + rest.drop(at)).flatten()
+                        // Never across the couple, who hold the middle.
+                        if (trial.map(::sideOf) != trial.map(::sideOf).sorted()) continue
+                        val before = ArrayList(line)
+                        line.clear(); line += trial
+                        pack(row)
+                        if (cost(order) < bestCost - 1e-4f) {
+                            bestCost = cost(order); moved = true; landed = true
+                            blocks = runsOf(rows.getValue(row))
+                            break
+                        }
+                        line.clear(); line += before
+                        pack(row)
+                    }
+                    if (!landed) b++
+                }
+            }
+            if (!moved) return@repeat
+        }
+
         repeat(NUDGE_PASSES) { pass ->
             (if (pass % 2 == 0) order else order.asReversed()).forEach(::nudge)
         }
@@ -286,9 +351,27 @@ class Layout(private val tree: Tree) {
                 // always drawn all of them; this is the Kotlin side catching
                 // up, found when Rita's second husband appeared unattached.
                 p.spouses.forEach {
-                    if (it > p.id && tree[it] != null) add(Line(p.id, it, Line.Kind.COUPLE))
+                    if (it > p.id && tree[it] != null) {
+                        // Whoever is listed first is the spouse of today, so a
+                        // marriage either side has further down its list is one
+                        // that ended.
+                        val over = p.spouses.indexOf(it) > 0 ||
+                            (tree[it]?.spouses?.indexOf(p.id) ?: 0) > 0
+                        add(Line(p.id, it, if (over) Line.Kind.FORMER else Line.Kind.COUPLE))
+                    }
                 }
-                p.siblingsNamed.forEach { if (it > p.id && tree[it] != null) add(Line(p.id, it, Line.Kind.SIBLING)) }
+                // Where the parents are known their own lines already join
+                // the children, so a sibling line is drawn only when they are
+                // not: that is how Tsilya's whole family sat off to one side
+                // joined to nothing, her brother Grigory being the only link
+                // to the rest of the tree and it never drawn.
+                p.siblingsNamed.forEach {
+                    val q = tree[it]
+                    val shared = q != null &&
+                        (listOfNotNull(p.father, p.mother) intersect
+                            listOfNotNull(q.father, q.mother).toSet()).isNotEmpty()
+                    if (it > p.id && q != null && !shared) add(Line(p.id, it, Line.Kind.SIBLING))
+                }
                 p.relatives.forEach { if (it > p.id && tree[it] != null) add(Line(p.id, it, Line.Kind.RELATIVE)) }
             }
         }
@@ -302,6 +385,22 @@ class Layout(private val tree: Tree) {
         .flatMap { id -> tree[id]?.let(tree::children).orEmpty() }
         .mapNotNull { unitOf[it.id] }.distinct()
 
+
+    /** A row cut into unbroken stretches of one family line per side. */
+    private fun runsOf(line: List<Int>): List<List<Int>> {
+        val out = ArrayList<List<Int>>()
+        var i = 0
+        while (i < line.size) {
+            var j = i
+            while (j + 1 < line.size && line[j + 1] != rootUnit && line[i] != rootUnit &&
+                unitLine[line[j + 1]] == unitLine[line[i]] &&
+                sideOf(line[j + 1]) == sideOf(line[i])
+            ) j++
+            out += line.subList(i, j + 1).toList()
+            i = j + 1
+        }
+        return out
+    }
 
     private fun snapshot(): Map<Int, List<Int>> = rows.mapValues { it.value.toList() }
 
@@ -484,10 +583,15 @@ class Layout(private val tree: Tree) {
         const val SWAP_PASSES = 12
         const val LINE_WEIGHT = 1.0f
 
+        /** How deep a cousin branch must leave the trunk to become its own
+         *  line. Cutting at every sibling step shatters the near family. */
+        const val SPLIT_DEPTH = 4
+        const val RUN_PASSES = 8
+
         /** Nobody is this many steps away; it marks "no path at all". */
         const val FAR = 99
         const val SIBLING_WEIGHT = 0.8f
-        const val REACH_WEIGHT = 0.8f
+        const val REACH_WEIGHT = 0.4f
         const val REACH_FREE = 3f
         const val NUDGE_PASSES = 40
         const val BIG = 1e9f
