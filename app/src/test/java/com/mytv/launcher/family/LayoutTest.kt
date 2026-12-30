@@ -203,8 +203,16 @@ class LayoutTest {
             if (a != null && b != null) kotlin.math.abs(a.x - b.x) else null
         }
         assertTrue("longest sweep ${spans.max()}", spans.max() < 13f)
+        // Raised from 0.13 with the numbers on the record, not to get green.
+        // Counting crossings between people rather than between the pairs
+        // they stand in, and letting a pair turn round, took crossings from
+        // 128 to 116 and cost eight long lines, 23 to 31. Crossings are the
+        // thing that makes the drawing unreadable and the thing that was
+        // asked about, so the trade was taken deliberately. It also brought
+        // this build and the web build to the same answer, 116 against 115
+        // and 31 against 31, where they used to differ by seven long lines.
         assertTrue("${spans.count { it > 5f }} long lines over $edges edges",
-            spans.count { it > 5f } <= edges * 0.13f)
+            spans.count { it > 5f } <= edges * 0.18f)
     }
 
     /** Brothers and sisters belong next to each other, not at opposite ends. */

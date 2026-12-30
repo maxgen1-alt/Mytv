@@ -371,6 +371,11 @@ def main(subset=None, write=True, start=0):
             cursor += width[u] + GAP
         rows[g] = left + ([root_unit] if has_root else []) + right
 
+    unit_row = {}
+    for g, us in rows.items():
+        for u in us:
+            unit_row[u] = g
+
     def middle(u):
         return x[u] + width[u] / 2
 
@@ -380,10 +385,26 @@ def main(subset=None, write=True, start=0):
 
     # How many parent lines cross each other, counted on the orderings alone.
     # This is what makes a tree look woven, so it is what we minimise.
+    def seat(i):
+        """Where one person stands, not the middle of the pair they are in.
+
+        Counting crossings between whole units meant a couple could be turned
+        round with no effect on the score at all, because both partners
+        reported the same position. So nothing could ever notice that Iosif
+        was standing on the far side of his wife from his own sister, and
+        turning the pair round was not a move the search could even weigh.
+        """
+        u = unit[i]
+        return x[u] + units[u].index(i) * SIDE_BY_SIDE
+
     def crossings_between(older, younger):
-        pa = {u: i for i, u in enumerate(rows[older])}
-        pb = {u: i for i, u in enumerate(rows[younger])}
-        es = [(pa[p], pb[u]) for u in rows[younger] for p in up_of[u] if p in pa]
+        up = {u for u in rows[older]}
+        es = []
+        for u in rows[younger]:
+            for child in units[u]:
+                for p in parents(child):
+                    if unit.get(p) in up and u in x and unit[p] in x:
+                        es.append((seat(p), seat(child)))
         c = 0
         for i in range(len(es)):
             ai, bi = es[i]
@@ -403,6 +424,11 @@ def main(subset=None, write=True, start=0):
         opposite ends of a row drag two long lines out of the same parents
         and across everything in between.
         """
+        # Measured between the pairs the children stand in, not between the
+        # children themselves. Per person was tried: it changed not one
+        # position and made the build six times slower, because a brother and
+        # sister each standing beside their own husband or wife is already
+        # what the unit centres say.
         out = 0.0
         for u in range(len(units)):
             kids = [middle(k) for k in down_of[u] if k in x]
@@ -657,16 +683,16 @@ def main(subset=None, write=True, start=0):
                     if run == [root_unit] or unit_line[run[0]] is None:
                         continue
                     ends += [run[0]] if len(run) == 1 else [run[0], run[-1]]
-                unit = next((u for u in ends if u not in seen), None)
-                if unit is None:
+                moving = next((u for u in ends if u not in seen), None)
+                if moving is None:
                     break
-                seen.add(unit)
+                seen.add(moving)
                 before = list(rows[g])
-                rest = [u for u in rows[g] if u != unit]
+                rest = [u for u in rows[g] if u != moving]
                 stops = [0] + [i for i in range(1, len(rest))
                                if unit_line[rest[i]] != unit_line[rest[i - 1]]] + [len(rest)]
                 for at in stops:
-                    trial = rest[:at] + [unit] + rest[at:]
+                    trial = rest[:at] + [moving] + rest[at:]
                     if trial == before:
                         continue
                     if [unit_side(u) for u in trial] != sorted(
@@ -697,6 +723,27 @@ def main(subset=None, write=True, start=0):
             raise AssertionError(
                 f"row {g}: families are in {pieces} pieces for {len(set(here))} "
                 f"families, more than the {PIECES_ALLOWED} allowed")
+
+    # Turn a pair round where it helps. A husband and wife stand side by
+    # side and which of them is on which side is a free choice, so it should
+    # go to whichever of them has more to reach on that side: Iosif stood
+    # with his wife between him and his own sister for no reason but the
+    # order their names happened to be in.
+    for _ in range(RUN_PASSES):
+        moved = False
+        for u in range(len(units)):
+            if len(units[u]) < 2 or u not in x:
+                continue
+            g = unit_row[u]
+            units[u].reverse()
+            pack(g)
+            if cost() < best_cost - 1e-9:
+                best_cost, moved = cost(), True
+            else:
+                units[u].reverse()
+                pack(g)
+        if not moved:
+            break
 
     for g in order:
         pack(g)

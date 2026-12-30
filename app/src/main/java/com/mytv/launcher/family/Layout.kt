@@ -21,7 +21,7 @@ package com.mytv.launcher.family
 class Layout(private val tree: Tree) {
 
     /** A person, or a couple, drawn as one block. */
-    data class Unit(val members: List<String>, val row: Int) {
+    data class Unit(var members: List<String>, val row: Int) {
         val width: Float get() = 1f + SIDE_BY_SIDE * (members.size - 1)
     }
 
@@ -392,6 +392,27 @@ class Layout(private val tree: Tree) {
             if (!moved) return@repeat
         }
 
+        // Turn a pair round where it helps. A husband and wife stand side by
+        // side and which of them is on which side is a free choice, so it
+        // should go to whichever of them has more to reach on that side.
+        repeat(RUN_PASSES) {
+            var moved = false
+            units.indices.forEach { u ->
+                if (units[u].members.size >= 2 && x[u] != null) {
+                    val row = units[u].row
+                    units[u].members = units[u].members.reversed()
+                    pack(row)
+                    if (cost(order) < bestCost - 1e-4f) {
+                        bestCost = cost(order); moved = true
+                    } else {
+                        units[u].members = units[u].members.reversed()
+                        pack(row)
+                    }
+                }
+            }
+            if (!moved) return@repeat
+        }
+
         repeat(NUDGE_PASSES) { pass ->
             (if (pass % 2 == 0) order else order.asReversed()).forEach(::nudge)
         }
@@ -503,12 +524,30 @@ class Layout(private val tree: Tree) {
     }
 
     /** How many parent lines cross each other, counted on the orderings alone. */
+    /**
+     * Where one person stands, not the middle of the pair they are in.
+     * Counting crossings between whole units meant a couple could be turned
+     * round with no effect on the score at all, because both partners
+     * reported the same position, so turning one round was not a move the
+     * search could even weigh.
+     */
+    private fun seat(id: String): Float {
+        val u = unitOf[id] ?: return 0f
+        return (x[u] ?: 0f) + units[u].members.indexOf(id) * SIDE_BY_SIDE
+    }
+
     private fun crossingsBetween(older: Int, younger: Int): Int {
-        val above = rows.getValue(older).withIndex().associate { (i, u) -> u to i }
-        val below = rows.getValue(younger)
-        val edges = ArrayList<Pair<Int, Int>>()
-        below.forEachIndexed { i, unit ->
-            parentUnits(unit).forEach { p -> above[p]?.let { edges += it to i } }
+        val above = rows.getValue(older).toHashSet()
+        val edges = ArrayList<Pair<Float, Float>>()
+        rows.getValue(younger).forEach { unit ->
+            units[unit].members.forEach { child ->
+                listOfNotNull(tree[child]?.father, tree[child]?.mother).forEach { p ->
+                    val pu = unitOf[p]
+                    if (pu != null && pu in above && x[pu] != null && x[unit] != null) {
+                        edges += seat(p) to seat(child)
+                    }
+                }
+            }
         }
         var count = 0
         for (i in edges.indices) for (j in i + 1 until edges.size) {
