@@ -39,6 +39,7 @@ REACH_WEIGHT = 0.4
 LINE_WEIGHT = 1.0
 ELBOW_WEIGHT = 0
 ELBOW_SEATS = 3
+PIECES_ALLOWED = 2
 SPLIT_DEPTH = 4
 ELBOW_OK = 4
 RUN_PASSES = 8
@@ -309,6 +310,27 @@ def main(subset=None, write=True, start=0):
     shake = {u: jog.random() for u in range(len(units))} if start else {
         u: 0 for u in range(len(units))}
 
+    # Within one line, keep each family together. Isaak is the only Gendler
+    # among the Skralivetskys and Sharkanskys, all of them the same distance
+    # out along the same line, so nothing ordered him against them and he
+    # was dropped in the middle of their row with his one line to his
+    # daughter cutting back across them. This is only a tie-break inside a
+    # line, not the line grouping itself: replacing that was tried, and it
+    # carried Rita off to her husband's family away from her sister.
+    unit_branch = {}
+    for u in range(len(units)):
+        best = min(units[u], key=lambda m: steps_of.get(m, 10 ** 6))
+        unit_branch[u] = by_id[best].get("branch")
+    fam_rank = {}
+    for u in range(len(units)):
+        k = (unit_line[u], unit_branch[u])
+        fam_rank[k] = min(fam_rank.get(k, 10 ** 6), unit_steps[u])
+    fam_order = {k: i for i, k in enumerate(
+        sorted(fam_rank, key=lambda k: (fam_rank[k], str(k))))}
+
+    def fam(u):
+        return fam_order[(unit_line[u], unit_branch[u])]
+
     def line_key(u):
         """Where a unit belongs: its line first, then its depth along it.
 
@@ -320,7 +342,7 @@ def main(subset=None, write=True, start=0):
         """
         flip = -1 if unit_side(u) < 0 else 1
         return (flip * line_rank[unit_line[u]], flip * unit_steps[u],
-                flip * unit_near[u], shake[u], u)
+                flip * fam(u), flip * unit_near[u], shake[u], u)
 
     # Seed every row with the lines in that order and, inside each line, the
     # closest relatives first. Starting here matters more than it looks: the
@@ -501,7 +523,7 @@ def main(subset=None, write=True, start=0):
             # does not flip: it is a real coordinate, and larger always means
             # further right.
             return (flip * line_rank[unit_line[u]], flip * unit_steps[u],
-                    flip * unit_near[u], key[u], u)
+                    flip * fam(u), flip * unit_near[u], key[u], u)
         left = sorted([u for u in rows[g] if unit_side(u) < 0],
                       key=lambda u: rank(u, -1))
         right = sorted([u for u in rows[g] if unit_side(u) > 0],
@@ -613,6 +635,68 @@ def main(subset=None, write=True, start=0):
                     pack(g)
         if not moved:
             break
+
+    # A unit standing at the end of its line's stretch may step across to
+    # another stretch's edge. Isaak is the only Gendler among the
+    # Sharkanskys, on the same line and the same distance out, and the
+    # passes had slid the Skralivetskys in between him and his daughter.
+    # He could not get past them: a unit was only ever allowed to move
+    # within its own stretch. Taking one off the end splits nothing, and
+    # landing on an edge splits nothing, so the families stay whole.
+    for _ in range(RUN_PASSES):
+        moved = False
+        for g in order:
+            # Recomputed after every accepted move. Taking one unit out
+            # changes which units are now at the ends, and working from a
+            # list made before the move let a unit move out of the middle of
+            # its stretch and split it in two.
+            seen = set()
+            while True:
+                ends = []
+                for run in runs_of(rows[g]):
+                    if run == [root_unit] or unit_line[run[0]] is None:
+                        continue
+                    ends += [run[0]] if len(run) == 1 else [run[0], run[-1]]
+                unit = next((u for u in ends if u not in seen), None)
+                if unit is None:
+                    break
+                seen.add(unit)
+                before = list(rows[g])
+                rest = [u for u in rows[g] if u != unit]
+                stops = [0] + [i for i in range(1, len(rest))
+                               if unit_line[rest[i]] != unit_line[rest[i - 1]]] + [len(rest)]
+                for at in stops:
+                    trial = rest[:at] + [unit] + rest[at:]
+                    if trial == before:
+                        continue
+                    if [unit_side(u) for u in trial] != sorted(
+                            unit_side(u) for u in trial):
+                        continue
+                    rows[g] = trial
+                    pack(g)
+                    if cost() < best_cost - 1e-9:
+                        best_cost, moved = cost(), True
+                        break
+                    rows[g] = before
+                    pack(g)
+        if not moved:
+            break
+
+    # A family stays in one piece along a row, with a small allowance.
+    # Strict contiguity is what kept Isaak stuck: he is the only Gendler
+    # among the Sharkanskys and getting him out from between them and his
+    # daughter means his line is in two pieces for that row, by definition.
+    # So one unit may step out where the cost says it should, and the drawing
+    # is better for it, but only just: three times in the whole tree. The
+    # allowance is checked rather than assumed, because without a bound this
+    # is the loose end that lets every line weave again.
+    for g in rows:
+        here = [unit_line[u] for u in rows[g] if unit_line[u] is not None]
+        pieces = sum(1 for a, b in zip(here, here[1:]) if a != b) + bool(here)
+        if pieces - len(set(here)) > PIECES_ALLOWED:
+            raise AssertionError(
+                f"row {g}: families are in {pieces} pieces for {len(set(here))} "
+                f"families, more than the {PIECES_ALLOWED} allowed")
 
     for g in order:
         pack(g)

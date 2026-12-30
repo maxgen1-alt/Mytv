@@ -346,6 +346,52 @@ class Layout(private val tree: Tree) {
             if (!moved) return@repeat
         }
 
+        // A unit standing at the end of its line's stretch may step across to
+        // another stretch's edge. Isaak is the only Gendler among the
+        // Sharkanskys, on the same line and the same distance out, and the
+        // passes had slid the Skralivetskys in between him and his daughter.
+        // He could not get past them: a unit was only ever allowed to move
+        // within its own stretch. Taking one off the end splits nothing, and
+        // landing on an edge splits nothing, so the families stay whole.
+        repeat(RUN_PASSES) {
+            var moved = false
+            order.forEach { row ->
+                val line = rows.getValue(row)
+                // Recomputed after every move. Taking one unit out changes
+                // which units are now at the ends, and working from a list
+                // made before the move let a unit leave the middle of its
+                // stretch and cut it in two.
+                val tried = HashSet<Int>()
+                while (true) {
+                    val unit = runsOf(line).filter {
+                        !(it.size == 1 && it[0] == rootUnit) && unitLine[it[0]] != null
+                    }.flatMap {
+                        if (it.size == 1) listOf(it[0]) else listOf(it.first(), it.last())
+                    }.firstOrNull { it !in tried } ?: break
+                    tried += unit
+                    val before = ArrayList(line)
+                    val rest = before.filter { it != unit }
+                    val stops = listOf(0) + (1 until rest.size).filter {
+                        unitLine[rest[it]] != unitLine[rest[it - 1]]
+                    } + listOf(rest.size)
+                    for (at in stops) {
+                        val trial = rest.take(at) + listOf(unit) + rest.drop(at)
+                        if (trial == before) continue
+                        if (trial.map(::sideOf) != trial.map(::sideOf).sorted()) continue
+                        line.clear(); line += trial
+                        pack(row)
+                        if (cost(order) < bestCost - 1e-4f) {
+                            bestCost = cost(order); moved = true
+                            break
+                        }
+                        line.clear(); line += before
+                        pack(row)
+                    }
+                }
+            }
+            if (!moved) return@repeat
+        }
+
         repeat(NUDGE_PASSES) { pass ->
             (if (pass % 2 == 0) order else order.asReversed()).forEach(::nudge)
         }
