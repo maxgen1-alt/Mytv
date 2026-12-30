@@ -23,6 +23,19 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+      # The web build is generated from the same data as the app, by hand,
+      # and nothing checked that what is committed is what the generator
+      # actually produces. It drifted once: a weight was swept, set back, and
+      # committed without a rebuild, so the published page served a layout
+      # the code no longer asked for. The generator is deterministic, so
+      # rebuilding and finding no diff is the whole test.
+      - name: The published page matches the generator
+        run: |
+          python3 tools/build_site.py
+          git diff --exit-code -- docs/ || {
+            echo "::error::docs/ is stale. Run python3 tools/build_site.py and commit the result."
+            exit 1
+          }
       - name: Unit tests
         run: ./gradlew --no-daemon testDebugUnitTest
       - name: Restore signing key

@@ -129,6 +129,22 @@ class Layout(private val tree: Tree) {
         }
     }
 
+    /* Grouping on the family a person is coloured by, instead of on this
+     * walk, was built and measured and deliberately not kept. It works on its
+     * own terms: colour switches fall from 46 to 31, against a floor of 28,
+     * most rows come out as single blocks, long lines halve from 30 to 15 and
+     * Tsilya closes to 2.45 columns. The reason it is not here is that a
+     * married couple can only stand in one family's block, so the other
+     * partner is pulled away from their own people: Rita ends up eight people
+     * from her sister Zoya, and in a near variant Alla's father ended up 23
+     * columns from her. Asked to choose, Maximilian kept sisters together.
+     * It also cost 12 crossings and took the worst sweep from 11.9 to 14.3.
+     *
+     * What remains is not a bug to chase. Every stray colour in the drawing
+     * is a married-in spouse standing beside their partner, Maximilian's own
+     * parents among them, and two families meeting at a marriage is what a
+     * family tree is.
+     */
     /** Lines ranked by how close they come to the couple: nearest against the
      *  middle, most distant out at the edge. Ties break on the name so the
      *  drawing is the same from one build to the next. */
